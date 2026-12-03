@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WRF Research | Guyana Rainfall Forecasts</title>
-<meta name="description" content="WRF rainfall forecast research for coastal Guyana, with daily Day 1 and Day 2 accumulated rainfall maps.">
+<title>WRF Research | Faculty of Earth and Environmental Sciences, UG</title>
+<meta name="description" content="WRF weather modelling research for Guyana: daily rainfall forecast maps, atmospheric extremes and Saharan dust intrusions.">
 <style>
   :root {
     --bg: #0b1622;
@@ -145,6 +145,11 @@
   .person .role { margin: 4px 0 10px; font-size: .9rem; }
   .person .bio { margin: 0; font-size: .85rem; }
 
+  .table-wrap { overflow-x: auto; }
+  .table-wrap table { min-width: 640px; }
+  .table-wrap td:first-child { white-space: normal; min-width: 120px; }
+  .refs li { font-size: .88rem; margin: 8px 0; }
+
   .lightbox {
     position: fixed; inset: 0; background: rgba(0,0,0,.9);
     display: none; align-items: center; justify-content: center; z-index: 10;
@@ -173,7 +178,7 @@
       <div class="logo">WRF</div>
       <div>
         <h1>WRF Research</h1>
-        <p class="sub">Numerical rainfall forecasting for coastal Guyana</p>
+        <p class="sub">Numerical weather forecasting for coastal Guyana</p>
       </div>
     </div>
     <nav class="main-tabs" role="tablist">
@@ -250,16 +255,18 @@
     <section class="panel active" id="about">
       <article class="article">
         <h2>About the WRF Model</h2>
-        <p class="lede">How these rainfall forecasts are made, why a high-resolution regional model matters for Guyana's coast, and what the research is trying to improve.</p>
+        <p class="lede">How the WRF model is used in this research: producing daily rainfall forecasts for the coast, and studying atmospheric extremes and Saharan dust intrusions over Guyana.</p>
 
         <div class="toc">
           <b>Contents</b>
           <ol>
             <li><a href="#what">What is WRF?</a></li>
-            <li><a href="#why">Why WRF for coastal Guyana</a></li>
+            <li><a href="#why">Why WRF for Guyana</a></li>
+            <li><a href="#apps">Research applications</a></li>
             <li><a href="#how">How the forecasts are produced</a></li>
             <li><a href="#config">Model configuration</a></li>
-            <li><a href="#limits">Reading the maps: limitations</a></li>
+            <li><a href="#limits">Limitations</a></li>
+            <li><a href="#refs">Key references</a></li>
           </ol>
         </div>
 
@@ -268,65 +275,136 @@
           The Weather Research and Forecasting (WRF) model is a numerical weather prediction (NWP) system. It solves the equations of
           atmospheric motion, heat and moisture on a three-dimensional grid. It was developed by a partnership led by the
           US National Center for Atmospheric Research (NCAR) and NOAA. It is free, open-source community software, used
-          worldwide for operational forecasting and for research.
+          worldwide for operational forecasting and for research. This work uses the Advanced Research WRF (WRF-ARW) core.
         </p>
         <p>
-          WRF is a <em>regional</em> (limited-area) model. It takes a coarse global forecast, such as the US Global Forecast
-          System (GFS), and "downscales" it over a chosen region at much finer resolution. Nested domains step the grid down,
+          WRF is a <em>regional</em> (limited-area) model. It takes coarse global data, such as a global forecast or an
+          analysis, and "downscales" it over a chosen region at much finer resolution. Nested domains step the grid down,
           for example from a regional outer domain to a fine inner domain over the coast. The fine grid can then resolve
-          features that global models smooth out: sea breezes, coastline effects and individual storm systems.
+          features that global models smooth out: sea breezes, coastline effects, the daily growth of the boundary layer and
+          individual storm systems.
+        </p>
+        <p>
+          <b>WRF-Chem</b> is a version of WRF that also simulates gases and aerosols, such as dust, alongside the weather.
+          The two are coupled: weather moves the dust, and the dust in turn can affect radiation, clouds and rainfall.
+          WRF-Chem includes dust-emission schemes (for example GOCART) that lift dust from desert surfaces and carry it
+          downwind, which makes it possible to simulate Saharan dust crossing the Atlantic.
         </p>
 
-        <h3 id="why">2. Why WRF for coastal Guyana</h3>
+        <h3 id="why">2. Why WRF for Guyana</h3>
         <ul>
           <li><b>Flood-prone, low-lying coast.</b> Much of the coastal plain, including Georgetown, lies at or below high-tide level and relies on gravity drainage through sluices and on conservancy storage. A few hours of intense rain at high tide can cause flooding.</li>
           <li><b>Convective rainfall.</b> Much of the heavy rain comes from short-lived, localised convective storms. They are small in area and develop quickly, so coarse global models often misplace or underestimate them.</li>
-          <li><b>Lead time for decisions.</b> One to two days of warning gives drainage and conservancy managers, the Civil Defence Commission and residents time to prepare: pre-draining canals, scheduling pumps and sluice openings, and moving assets.</li>
-          <li><b>Sparse observations.</b> Rain-gauge coverage across the country is limited. A model gives a spatially complete picture that complements gauges and satellite estimates.</li>
+          <li><b>Atmospheric extremes.</b> The ITCZ, the trade winds, the Atlantic subtropical high and ENSO combine to produce episodes of extreme rainfall, heat, humidity anomalies and reduced visibility, with risks for public health, transport, agriculture and disaster preparedness.</li>
+          <li><b>Saharan dust.</b> Dust from North Africa regularly crosses the Atlantic. It affects air quality, visibility and the atmosphere's radiation balance. It is well studied over the Caribbean islands but much less so over the Guiana Shield.</li>
+          <li><b>Sparse observations.</b> Rain-gauge coverage is limited, and Guyana has no ground-based aerosol monitoring site (such as an AERONET station). A model gives a spatially complete picture that complements gauges, satellites and reanalysis.</li>
+          <li><b>Few local modelling studies.</b> Published WRF work over Guyana is minimal. Rama Rao et al. (2012) evaluated WRF for rainfall over Guyana and showed that results are sensitive to the choice of physics schemes, but no study has yet modelled dust transport here.</li>
         </ul>
 
-        <h3 id="how">3. How the forecasts are produced</h3>
-        <p>Each forecast cycle follows the standard WRF workflow:</p>
+        <h3 id="apps">3. Research applications</h3>
+
+        <p><b>a) Daily rainfall forecasts.</b> WRF is run to produce the Day 1 and Day 2 accumulated rainfall maps on this site.
+          These give drainage and conservancy managers, the Civil Defence Commission and residents one to two days to prepare
+          for heavy rain: pre-draining canals, scheduling pumps and sluice openings, and moving assets.</p>
+
+        <p><b>b) Atmospheric extremes and Saharan dust intrusions.</b> A Faculty research project aims to give the first
+          integrated assessment of atmospheric extremes and Saharan dust over Guyana. It combines observations, satellite
+          remote sensing and WRF/WRF-Chem modelling. Its objectives are to:</p>
+        <ul>
+          <li>quantify extremes in key weather variables (rainfall, temperature, humidity and visibility) and how they vary between seasons and years;</li>
+          <li>determine how often Saharan dust reaches Guyana, how strong the intrusions are and when in the year they occur;</li>
+          <li>use WRF/WRF-Chem to simulate dust transport and its interaction with local weather, and test how accurately the model can do this;</li>
+          <li>analyse historical trends using observations and reanalysis datasets;</li>
+          <li>make recommendations for national forecasting, monitoring and environmental management.</li>
+        </ul>
+
+        <p><b>How dust events are identified.</b> The daily MODIS MAIAC aerosol optical depth (AOD) record over Georgetown and
+          the coastal belt was screened for 2003–2025. High-AOD days were then checked against MERRA-2 reanalysis to confirm
+          that dust, not other aerosols, dominated. Three dust-dominated events were selected for detailed study:
+          <b>20 July 2007</b>, <b>2 June 2014</b> and <b>10 June 2021</b>. Each event is examined by combining several
+          independent lines of evidence:</p>
         <div class="flow">
-          <div class="step"><b>1. Global input</b>Download the latest global forecast (e.g. GFS) for initial and boundary conditions</div>
+          <div class="step"><b>Satellite</b>MODIS MAIAC and VIIRS Deep Blue aerosol optical depth</div>
+          <div class="step"><b>Reanalysis</b>CAMS EAC4 and MERRA-2 dust and total AOD</div>
+          <div class="step"><b>Trajectories</b>NOAA HYSPLIT back-trajectories at 500, 1,500 and 3,000 m</div>
+          <div class="step"><b>WRF</b>Local weather: boundary-layer height, winds, humidity and rainfall</div>
+        </div>
+
+        <p><b>What WRF contributes.</b> In the 10 June 2021 case study, WRF was run to describe the local weather during the
+          event. The run tracked the height of the boundary layer, the layer of air near the surface that is mixed each day,
+          along with winds at several heights, temperature, humidity and rainfall at Georgetown. Early results (draft, under
+          departmental review) suggest that the dust arrived as an elevated layer, above the height the local boundary layer
+          reached. They also suggest that the steady east-northeasterly flow in the model matched the trans-Atlantic
+          pathway traced by HYSPLIT. The 2014 event has been simulated, and its post-processing is in progress.</p>
+
+        <p><b>Next steps.</b> Full WRF-Chem runs with a dust-emission scheme are planned, so that dust transport is simulated
+          directly rather than taken from reanalysis. The runs will be checked against satellite AOD and reanalysis. Planned
+          analyses will also test how dust reaches the surface, for example by mixing over the ocean or by settling out of the
+          elevated layer, and whether rainfall and dust loading are linked.</p>
+
+        <h3 id="how">4. How the forecasts are produced</h3>
+        <p>Each daily forecast cycle follows the standard WRF workflow. Research runs for past events use the same steps, but take their starting data from archived analyses or reanalysis instead of a live forecast.</p>
+        <div class="flow">
+          <div class="step"><b>1. Global input</b>Download global data (e.g. GFS forecast, NCEP FNL or ERA5) for initial and boundary conditions</div>
           <div class="arrow">→</div>
           <div class="step"><b>2. WPS</b>Define the domains and interpolate terrain, land use and global fields onto the WRF grid</div>
           <div class="arrow">→</div>
           <div class="step"><b>3. real.exe</b>Build the initial state and lateral boundary conditions</div>
           <div class="arrow">→</div>
-          <div class="step"><b>4. wrf.exe</b>Run the model forward through the forecast period</div>
+          <div class="step"><b>4. wrf.exe</b>Run the model forward through the forecast or event period</div>
           <div class="arrow">→</div>
-          <div class="step"><b>5. Post-processing</b>Extract rainfall and produce Day 1 and Day 2 accumulation maps</div>
+          <div class="step"><b>5. Post-processing</b>Produce the Day 1 and Day 2 rainfall maps, or extract time series and profiles for research</div>
         </div>
         <p>
           The maps on the <a href="#" data-goto="day1">Day 1</a> and <a href="#" data-goto="day2">Day 2</a> tabs show <b>accumulated rainfall</b>: the total
           rain the model predicts at each grid point over each forecast day.
         </p>
 
-        <h3 id="config">4. Model configuration</h3>
-        <p>The settings used for the current runs:</p>
+        <h3 id="config">5. Model configuration</h3>
+        <p>Settings for each strand of work. The dust columns are taken from the case-study draft and the research proposal.</p>
+        <div class="table-wrap">
         <table>
-          <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+          <thead><tr><th>Setting</th><th>Daily rainfall forecasts</th><th>Dust case study (10 June 2021)</th><th>Planned WRF/WRF-Chem</th></tr></thead>
           <tbody>
-            <tr><td>WRF version</td><td class="tbc">To be added</td></tr>
-            <tr><td>Initial / boundary data</td><td class="tbc">To be added (e.g. GFS 0.25°)</td></tr>
-            <tr><td>Domains &amp; grid spacing</td><td class="tbc">To be added</td></tr>
-            <tr><td>Forecast cycle &amp; length</td><td class="tbc">To be added</td></tr>
-            <tr><td>Microphysics</td><td class="tbc">To be added</td></tr>
-            <tr><td>Cumulus scheme</td><td class="tbc">To be added</td></tr>
-            <tr><td>Planetary boundary layer</td><td class="tbc">To be added</td></tr>
-            <tr><td>Land surface model</td><td class="tbc">To be added</td></tr>
-            <tr><td>Radiation</td><td class="tbc">To be added</td></tr>
+            <tr><td>Model</td><td class="tbc">To be added</td><td>WRF-ARW, weather only (no chemistry)</td><td>WRF and WRF-Chem</td></tr>
+            <tr><td>Initial / boundary data</td><td class="tbc">To be added (e.g. GFS 0.25°)</td><td>NCEP FNL Operational Global Analysis (ds083.2)</td><td>ERA5</td></tr>
+            <tr><td>Domains &amp; grid spacing</td><td class="tbc">To be added</td><td>15 km parent, 5 km nest; two-way nesting; Mercator, centred on the Guyana coast</td><td>12 km outer; 4 km inner over Guyana, extending over the Caribbean and tropical Atlantic</td></tr>
+            <tr><td>Run length</td><td class="tbc">To be added</td><td>138 h (7–12 June 2021), 3-hourly output</td><td>Event simulations</td></tr>
+            <tr><td>Microphysics</td><td class="tbc">To be added</td><td class="tbc">To be added</td><td>Thompson or Lin</td></tr>
+            <tr><td>Cumulus scheme</td><td class="tbc">To be added</td><td class="tbc">To be added</td><td class="tbc">To be added</td></tr>
+            <tr><td>Boundary layer</td><td class="tbc">To be added</td><td class="tbc">To be added</td><td>YSU</td></tr>
+            <tr><td>Land surface</td><td class="tbc">To be added</td><td class="tbc">To be added</td><td>Noah LSM</td></tr>
+            <tr><td>Radiation</td><td class="tbc">To be added</td><td class="tbc">To be added</td><td>RRTMG</td></tr>
+            <tr><td>Dust emission</td><td>Not used</td><td>Not modelled; dust from CAMS EAC4 and MERRA-2</td><td>GOCART or MOSAIC</td></tr>
+            <tr><td>Evaluation</td><td class="tbc">To be added</td><td>Compared with HYSPLIT, CAMS EAC4, MERRA-2 and VIIRS</td><td>RMSE, MAE, bias and correlation against observations and AOD</td></tr>
           </tbody>
         </table>
+        </div>
 
-        <h3 id="limits">5. Reading the maps: limitations</h3>
+        <h3 id="limits">6. Limitations</h3>
+        <p><b>Rainfall maps</b></p>
         <ul>
           <li><b>Location errors.</b> The model may predict a storm correctly but place it tens of kilometres away. Treat a heavy-rain area as a signal for the wider region, not an exact spot.</li>
           <li><b>Timing.</b> Rain predicted for late in one day may arrive early the next, or the reverse.</li>
           <li><b>Day 2 is less certain than Day 1.</b> Forecast errors grow with lead time.</li>
           <li><b>Single run.</b> These maps come from one model run, not an ensemble, so they don't show the range of possible outcomes.</li>
           <li><b>Research, not official.</b> The output is experimental. Official forecasts and warnings come from the Hydrometeorological Service of Guyana.</li>
+        </ul>
+        <p><b>Dust research</b></p>
+        <ul>
+          <li><b>No local ground truth.</b> Guyana has no AERONET station, so satellite, reanalysis and model estimates of dust cannot be checked against local measurements.</li>
+          <li><b>Chemistry not yet modelled.</b> So far WRF has been run for weather only. Dust amounts come from reanalysis, not from a WRF-Chem simulation.</li>
+          <li><b>Reanalyses disagree.</b> CAMS and MERRA-2 can disagree on how much of the aerosol is dust, and both draw on the same satellite data, so they are not fully independent.</li>
+          <li><b>Work in progress.</b> Results from the dust study are preliminary and have not yet been peer-reviewed.</li>
+        </ul>
+
+        <h3 id="refs">7. Key references</h3>
+        <ul class="refs">
+          <li>Skamarock, W. C., et al. (2019). <em>A description of the Advanced Research WRF model version 4</em> (NCAR/TN-556+STR). National Center for Atmospheric Research.</li>
+          <li>Rama Rao, Y. V., Alves, L., Seulall, B., Mitchell, Z., Samaroo, K., &amp; Cummings, G. (2012). Evaluation of the Weather Research and Forecasting (WRF) model over Guyana. <em>Natural Hazards, 61</em>(3), 1243–1261. <a href="https://doi.org/10.1007/s11069-011-9977-3" target="_blank" rel="noopener">doi:10.1007/s11069-011-9977-3</a></li>
+          <li>Flaounas, E., et al. (2017). Sensitivity of the WRF-Chem (v3.6.1) model to different dust emission parametrizations: assessment in the broader Mediterranean region. <em>Geoscientific Model Development, 10</em>(7), 2925–2945. <a href="https://doi.org/10.5194/gmd-10-2925-2017" target="_blank" rel="noopener">doi:10.5194/gmd-10-2925-2017</a></li>
+          <li>Rizza, U., et al. (2016). WRF-Chem simulation of a Saharan dust outbreak over the Mediterranean region. <em>Atmósfera, 29</em>(2), 149–170.</li>
+          <li>Rostkier-Edelstein, D., et al. (2022). Evaluation of WRF-Chem-RTFDDA dust forecasts over the Middle East and North Africa (MENA) region using in-situ and remote-sensing observations. <em>Frontiers in Environmental Science, 10</em>, 981852. <a href="https://doi.org/10.3389/fenvs.2022.981852" target="_blank" rel="noopener">doi:10.3389/fenvs.2022.981852</a></li>
         </ul>
       </article>
     </section>
