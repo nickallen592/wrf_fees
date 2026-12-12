@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WRF Research | Faculty of Earth and Environmental Sciences, UG</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f8577">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="WRF weather modelling research for Guyana: daily rainfall forecast maps, atmospheric extremes and Saharan dust intrusions.">
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f4f7fa;
+    --line: #dbe3ea;
+    --text: #14212c;
+    --muted: #5a6b7b;
+    --accent: #0f8577;
+    --accent-2: #b26a00;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    padding: 28px 20px 0;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #eaf4f3 0%, var(--bg) 100%);
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  /* Public view (the default) shows the everyday tabs; the team view adds the model and dust tabs */
+  body.public .team-only { display: none !important; }
+  .view-badge { display: none; }
+  body:not(.public) .view-badge { display: inline-block; font-size: .72rem; font-weight: 600; color: #fff; background: #7b52ab;
+    border-radius: 10px; padding: 2px 8px; margin-left: 8px; vertical-align: middle; }
+  .install-btn {
+    margin-left: auto; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    border-radius: 18px; padding: 7px 14px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .install-btn:hover { filter: brightness(1.08); }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(20, 33, 44, .45); z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .sheet-bg[hidden] { display: none; }
+  .sheet { background: #fff; border-radius: 14px; max-width: 420px; width: 100%; padding: 20px 22px; box-shadow: 0 10px 40px rgba(0,0,0,.25); position: relative; }
+  .sheet h3 { margin: 0 0 10px; font-size: 1.15rem; }
+  .sheet ol { margin: 8px 0 4px; padding-left: 22px; line-height: 1.6; }
+  .sheet .x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
+  .sheet .go { margin-top: 12px; width: 100%; padding: 10px; font-size: 1rem; }
+  .sheet img.qr { display: block; width: 220px; height: 220px; margin: 10px auto; image-rendering: pixelated; }
+  .sheet .ico { display: inline-block; vertical-align: -4px; width: 20px; height: 20px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 10px;
+    background: var(--accent); display: grid; place-items: center;
+    font-weight: 800; color: #ffffff; font-size: 14px; letter-spacing: .5px;
+  }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: .2px; }
+  .sub { color: var(--muted); margin: 2px 0 0; font-size: .95rem; }
+
+  /* Main tabs */
+  nav.main-tabs { display: flex; gap: 4px; margin-top: 22px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  nav.main-tabs::-webkit-scrollbar { display: none; }
+  nav.main-tabs button { flex: 0 0 auto; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  html, body { overflow-x: hidden; }
+  nav.main-tabs button {
+    background: transparent; color: var(--muted); border: none;
+    border-bottom: 3px solid transparent; padding: 10px 16px;
+    font-size: .95rem; cursor: pointer; font-weight: 600;
+  }
+  nav.main-tabs button:hover { color: var(--text); }
+  nav.main-tabs button.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+    font-size: .85rem; color: var(--muted);
+  }
+  .meta b { color: var(--text); font-weight: 600; }
+  button.refresh {
+    background: transparent; color: var(--accent); border: 1px solid var(--accent);
+    border-radius: 6px; padding: 4px 10px; font-size: .8rem; cursor: pointer;
+  }
+  button.refresh:hover { background: var(--accent); color: #ffffff; }
+
+
+  main { padding: 22px 20px; }
+  .card.single { max-width: 1000px; margin: 18px auto 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(20,33,44,.06); }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 14px 16px; border-bottom: 1px solid var(--line);
+  }
+  .card-head h2 { margin: 0; font-size: 1.05rem; }
+  .tag {
+    font-size: .75rem; padding: 2px 8px; border-radius: 999px;
+    background: rgba(15,133,119,.12); color: var(--accent);
+  }
+  .tag.d2 { background: rgba(178,106,0,.12); color: var(--accent-2); }
+  .img-box { background: #fff; min-height: 280px; display: grid; place-items: center; cursor: zoom-in; }
+  .img-box img { width: 100%; height: auto; display: block; }
+  .img-box .err { color: #555; padding: 30px; text-align: center; font-size: .9rem; display: none; }
+  .card-foot {
+    padding: 10px 16px; font-size: .8rem; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 10px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .note {
+    margin-top: 24px; padding: 14px 16px; border-left: 3px solid var(--accent-2);
+    background: var(--panel); border-radius: 6px; font-size: .88rem; color: var(--muted);
+  }
+
+  /* Write-up */
+  .article { max-width: 820px; margin: 0 auto; }
+  .article h2 { font-size: 1.5rem; margin: 6px 0 4px; }
+  .article h3 {
+    font-size: 1.12rem; margin: 34px 0 8px; padding-top: 6px;
+    color: var(--accent);
+  }
+  .article p, .article li { color: #2b3a47; }
+  .article .lede { font-size: 1.05rem; color: var(--muted); margin-top: 0; }
+  .article ul, .article ol { padding-left: 22px; }
+  .article li { margin: 4px 0; }
+  .toc {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 18px; margin: 20px 0; font-size: .9rem;
+  }
+  .toc b { display: block; margin-bottom: 6px; }
+  .toc ol { margin: 0; }
+
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 14px 0;
+  }
+  .flow .step {
+    flex: 1 1 140px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 10px 12px; font-size: .85rem;
+  }
+  .flow .step b { display: block; color: var(--text); font-size: .9rem; }
+  .flow .arrow { align-self: center; color: var(--muted); }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .9rem;
+    background: var(--panel); border-radius: 8px; overflow: hidden;
+  }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .4px; }
+  td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+  .tbc { color: var(--accent-2); font-style: italic; }
+
+  .team-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 18px; margin-top: 22px;
+  }
+  .person {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px 18px; text-align: center;
+  }
+  .avatar {
+    width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 12px;
+    background: linear-gradient(135deg, var(--accent), #1a6f8f);
+    display: grid; place-items: center; font-size: 1.6rem; font-weight: 700; color: #ffffff;
+  }
+  .person h3 { margin: 0; font-size: 1.1rem; color: var(--text); }
+  .person .role { margin: 4px 0 12px; font-size: .85rem; color: var(--accent); font-weight: 600; }
+  .person .bio { margin: 0; font-size: .85rem; color: #2b3a47; text-align: left; }
+  .person .proj { margin: 10px 0 0; font-size: .82rem; color: var(--muted); text-align: left; }
+  .person .profile { display: inline-block; margin-top: 12px; font-size: .82rem; font-weight: 600; }
+
+  .table-wrap { overflow-x: auto; }
+  .table-wrap table { min-width: 640px; }
+  .table-wrap td:first-child { white-space: normal; min-width: 120px; }
+  .refs li { font-size: .88rem; margin: 8px 0; }
+
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,.9);
+    display: none; align-items: center; justify-content: center; z-index: 10;
+    cursor: zoom-out; padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 100%; background: #fff; }
+
+  footer {
+    padding: 24px 20px 40px; text-align: center; color: var(--muted);
+    font-size: .8rem; border-top: 1px solid var(--line); margin-top: 20px;
+  }
+
+  @media (max-width: 820px) {
+    h1 { font-size: 1.15rem; line-height: 1.25; }
+    .wide-only { display: none; }
+    .install-btn { padding: 6px 11px; }
+    .flow .arrow { display: none; }
+    td:first-child { white-space: normal; }
+    .team-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Interactive forecast ---------- */
+  .demo-banner {
+    background: #fff6e5; border: 1px solid #f3d29b; color: #6b4300;
+    border-radius: 8px; padding: 10px 14px; font-size: .88rem; margin-bottom: 16px;
+  }
+  .fc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .fc-head h2 { margin: 0; font-size: 1.4rem; }
+  .fc-run { margin: 2px 0 0; color: var(--muted); font-size: .88rem; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    border: none; background: #fff; color: var(--muted); padding: 8px 14px;
+    font-size: .86rem; cursor: pointer; font-weight: 600;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.active { background: var(--accent); color: #fff; }
+
+  .controls {
+    display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end;
+    margin: 16px 0 12px; padding: 12px 14px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 10px;
+  }
+  .ctl { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); }
+  .ctl select {
+    font-size: .92rem; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px;
+    background: #fff; color: var(--text); min-width: 250px;
+  }
+  .time-ctl { flex: 1; min-width: 260px; }
+  .time-ctl b { color: var(--text); font-weight: 600; }
+  .time-row { display: flex; gap: 10px; align-items: center; }
+  .time-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .play {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent);
+    background: #fff; color: var(--accent); cursor: pointer; font-size: .85rem; flex: none;
+  }
+  .play.on { background: var(--accent); color: #fff; }
+  .play.step { font-size: 1.05rem; line-height: 1; }
+  .loc-btn {
+    border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 18px;
+    padding: 6px 14px; font: inherit; font-size: .85rem; cursor: pointer;
+  }
+  .loc-btn:hover { background: var(--accent); color: #fff; }
+  .nc-sum { font-size: .9rem; margin: 8px 0 4px; }
+  .nc-sum b { color: var(--text); }
+  .nc-chart svg { width: 100%; height: auto; display: block; }
+  .nc-chart rect.bar { cursor: pointer; }
+
+  .map-wrap { position: relative; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #map { height: 600px; background: #eef3f6; }
+  .legend {
+    position: absolute; left: 10px; bottom: 22px; z-index: 500;
+    background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; font-size: .75rem; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .legend .lg-title { font-weight: 600; margin-bottom: 5px; }
+  .legend .bins { display: flex; }
+  .legend .bins div { width: 26px; text-align: center; }
+  .legend .bins i { display: block; height: 12px; }
+  .legend .bins span { display: block; font-size: .68rem; color: var(--muted); margin-top: 2px; }
+  .legend .bar { width: 230px; height: 12px; border-radius: 3px; }
+  .legend .ticks { display: flex; justify-content: space-between; font-size: .68rem; color: var(--muted); margin-top: 2px; }
+  .hover-box {
+    position: absolute; right: 10px; top: 10px; z-index: 500; pointer-events: none;
+    background: rgba(20,33,44,.85); color: #fff; font-size: .8rem; padding: 5px 9px; border-radius: 6px;
+  }
+  .map-msg {
+    position: absolute; inset: 0; z-index: 600; display: grid; place-items: center;
+    background: rgba(255,255,255,.85); color: var(--muted); font-size: .95rem; text-align: center; padding: 20px;
+  }
+  .map-msg[hidden] { display: none; }
+
+  .point-card {
+    margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+  }
+  .point-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .point-head h3 { margin: 0; font-size: 1.02rem; }
+  .point-head h3 span { color: var(--accent); }
+  .point-head .hint { font-size: .8rem; color: var(--muted); }
+  .point-now { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 6px; font-size: .88rem; color: var(--muted); }
+  .point-now b { color: var(--text); font-size: 1rem; }
+  .point-chart svg { width: 100%; height: auto; display: block; }
+
+  @media (max-width: 820px) {
+    #map { height: 430px; }
+    .ctl select { min-width: 0; width: 100%; }
+    .ctl { width: 100%; }
+    .legend .bins div { width: 21px; }
+    .legend .bar { width: 170px; }
+    /* Map credits: one line on phones (tap to read all), so they never cover the legend */
+    .leaflet-control-attribution {
+      max-width: calc(100vw - 40px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px;
+    }
+    .leaflet-control-attribution.open { white-space: normal; }
+    .legend { bottom: 20px; padding: 6px 8px; }
+  }
+  .leaflet-tooltip.dom-tip { background: rgba(255,255,255,.85); border: none; box-shadow: none; font-size: .72rem; font-weight: 600; padding: 1px 5px; color: #14212c; }
+  .leaflet-tooltip.dom-tip::before { display: none; }
+  .alpha-ctl { min-width: 170px; }
+  .alpha-ctl b { color: var(--text); font-weight: 600; }
+  .alpha-ctl input[type=range] { accent-color: var(--accent); width: 100%; }
+  .check-ctl { flex-direction: row; align-items: center; gap: 6px; font-size: .88rem; color: var(--text); padding-bottom: 6px; cursor: pointer; }
+  .check-ctl input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .leaflet-tooltip.region-tip { background: rgba(255,255,255,.8); border: 1px solid #3a2a5c; border-radius: 50%; box-shadow: none;
+    color: #3a2a5c; font-weight: 700; font-size: .72rem; width: 22px; height: 22px; padding: 0; line-height: 20px; text-align: center; }
+  .leaflet-tooltip.region-tip::before { display: none; }
+  #satMap { height: 600px; background: #eef3f6; }
+  .sat-legend img { display: block; width: 300px; max-width: 70vw; height: auto; }
+  .sat-legend .rain-only { overflow: hidden; height: 66px; }   /* hide the snow scale in NASA's key */
+  @media (max-width: 820px) { #satMap { height: 430px; } }
+  #dustMap, #ncMap, #ecMap { height: 600px; background: #eef3f6; }
+  @media (max-width: 820px) { #ncMap, #ecMap { height: 430px; } }
+  .nc-info { font-size: .85rem; color: var(--muted); margin: 8px 2px 0; }
+  @media (max-width: 820px) { #dustMap { height: 430px; } }
+  .dust-pop b { font-size: 1rem; }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head>
+<body class="public">
+
+<div class="sheet-bg" id="installSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <button type="button" class="x" id="installClose" aria-label="Close">×</button>
+    <h3 id="installTitle">Install WRF Guyana</h3>
+    <div id="installBody"></div>
+  </div>
+</div>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">WRF</div>
+      <div>
+        <h1>Weather Research and Forecasting Model<span class="view-badge" title="Showing all tabs">Team view</span></h1>
+        <p class="sub">Numerical weather forecasting for coastal Guyana</p>
+      </div>
+      <button type="button" class="install-btn" id="installBtn" hidden>⬇ Install<span class="wide-only"> app</span></button>
+    </div>
+    <nav class="main-tabs" role="tablist">
+      <button class="active" data-panel="nowcast" type="button">Nowcast</button>
+      <button data-panel="satellite" type="button">Satellite</button>
+      <button class="team-only" data-panel="domain1" type="button">Domain 1</button>
+      <button class="team-only" data-panel="domain2" type="button">Domain 2</button>
+      <button class="team-only" data-panel="domain3" type="button" hidden>Domain 3</button>
+      <button class="team-only" data-panel="ecmwf" type="button">ECMWF</button>
+      <button class="team-only" data-panel="dust" type="button">Dust</button>
+      <button data-panel="about" type="button">About WRF</button>
+      <button data-panel="team" type="button">Team</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- ===== Forecast (Day 1 / Day 2) ===== -->
+    <section class="panel" id="forecast">
+      <div class="demo-banner" id="demoBanner" hidden>
+        <b>Demo data.</b> These maps show made-up values on the real layout, for testing the page. They are not a forecast.
+      </div>
+
+      <div class="fc-head">
+        <div>
+          <h2 id="fcTitle">Forecast</h2>
+          <p class="fc-run" id="fcRun">Loading model run…</p>
+        </div>
+        <div class="seg" id="daySeg" role="group" aria-label="Forecast day">
+          <button type="button" data-day="1">Day 1</button>
+          <button type="button" data-day="2">Day 2</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="ctl">
+          <span>Show</span>
+          <select id="varSel">
+            <option value="rain_acc">Rainfall, total so far today (mm)</option>
+            <option value="rain_1h">Rainfall, past hour (mm)</option>
+            <option value="t2">Temperature, 2 m (°C)</option>
+            <option value="rh2">Relative humidity, 2 m (%)</option>
+            <option value="wind">Wind, 10 m (m/s)</option>
+          </select>
+        </label>
+        <div class="ctl time-ctl">
+          <span>Time <b id="timeLabel">–</b></span>
+          <div class="time-row">
+            <button type="button" class="play" id="playBtn" aria-label="Play">▶</button>
+            <input type="range" id="hourSlider" min="0" max="23" value="23" step="1">
+          </div>
+        </div>
+        <div class="ctl alpha-ctl">
+          <span>Transparency <b id="alphaLabel">50%</b></span>
+          <input type="range" id="alphaSlider" min="0" max="90" value="50" step="5" aria-label="Forecast layer transparency">
+        </div>
+        <label class="ctl check-ctl">
+          <input type="checkbox" id="regionsChk" checked>
+          <span>Regions</span>
+        </label>
+      </div>
+
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="hover-box" id="hoverBox" hidden></div>
+        <div class="legend" id="legend"></div>
+        <div class="map-msg" id="mapMsg">Loading forecast data…</div>
+      </div>
+
+      <div class="point-card">
+        <div class="point-head">
+          <h3>Point forecast <span id="pointName">Georgetown</span></h3>
+          <span class="hint">Click anywhere on the map to change the location</span>
+        </div>
+        <div class="point-now" id="pointNow"></div>
+        <div class="point-chart" id="pointChart"></div>
+      </div>
+
+      <div class="note">
+        <b style="color:var(--text)">Research product.</b> These maps are experimental WRF model output produced for research.
+        They are not official forecasts. For warnings and advisories, refer to the Hydrometeorological Service of Guyana.
+      </div>
+    </section>
+
+    <!-- ===== Satellite rainfall (nowcast) ===== -->
+    <section class="panel" id="satellite">
+      <div class="fc-head">
+        <div>
+          <h2>Satellite and radar rainfall</h2>
+          <p class="fc-run">Observed rain and cloud from satellites and weather radar: what is happening now, rather than a forecast.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="ctl">
+          <span>Show</span>
+          <select id="satSel">
+            <option value="imerg30">Rain rate, every 30 min (NASA IMERG)</option>
+            <option value="goesir">Cloud-top temperature, every 10 min (GOES-East infrared)</option>
+            <option value="imergday">Daily rainfall (NASA IMERG)</option>
+            <option value="radar">Weather radar, last 2 hours (RainViewer)</option>
+          </select>
+        </label>
+        <div class="ctl time-ctl">
+          <span>Time <b id="satTime">–</b></span>
+          <div class="time-row">
+            <button type="button" class="play" id="satPlay" aria-label="Play">▶</button>
+            <input type="range" id="satSlider" min="0" max="0" value="0" step="1">
+          </div>
+        </div>
+        <div class="ctl alpha-ctl">
+          <span>Transparency <b id="satAlphaLabel">30%</b></span>
+          <input type="range" id="satAlpha" min="0" max="90" value="30" step="5" aria-label="Satellite layer transparency">
+        </div>
+        <label class="ctl check-ctl">
+          <input type="checkbox" id="satRegions" checked>
+          <span>Regions</span>
+        </label>
+      </div>
+
+      <div class="map-wrap">
+        <div id="satMap"></div>
+        <div class="legend sat-legend" id="satLegend"></div>
+        <div class="map-msg" id="satMsg">Loading satellite data…</div>
+      </div>
+
+      <div class="note" id="satNote"></div>
+    </section>
+
+    <!-- ===== ECMWF IFS 0.1 deg rain forecast (fetched by the server from ECMWF open data) ===== -->
+    <section class="panel" id="ecmwf">
+      <div class="fc-head">
+        <div>
+          <h2>ECMWF rainfall forecast: next 3 days</h2>
+          <p class="fc-run" id="ecRun">The European Centre's global forecast (about 9 km), for comparison with our WRF forecast.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="What to show">
+          <button type="button" class="active" data-ecmode="step">Rain in 3 hours</button>
+          <button type="button" data-ecmode="total">Total so far</button>
+        </div>
+        <div class="ctl time-ctl">
+          <span>Time <b id="ecTime">–</b></span>
+          <div class="time-row">
+            <button type="button" class="play step" id="ecPrev" aria-label="Step back">‹</button>
+            <button type="button" class="play" id="ecPlay" aria-label="Play">▶</button>
+            <button type="button" class="play step" id="ecNext" aria-label="Step forward">›</button>
+            <input type="range" id="ecSlider" min="0" max="0" value="0" step="1">
+          </div>
+        </div>
+        <div class="ctl alpha-ctl">
+          <span>Transparency <b id="ecAlphaLabel">20%</b></span>
+          <input type="range" id="ecAlpha" min="0" max="90" value="20" step="5" aria-label="ECMWF layer transparency">
+        </div>
+        <label class="ctl check-ctl">
+          <input type="checkbox" id="ecRegions" checked>
+          <span>Regions</span>
+        </label>
+      </div>
+      <div class="map-wrap">
+        <div id="ecMap"></div>
+        <div class="legend" id="ecLegend"></div>
+        <div class="map-msg" id="ecMsg">Loading the ECMWF forecast…</div>
+      </div>
+      <div class="point-card">
+        <div class="point-head">
+          <h3>Rain at <span id="ecPlace">Georgetown</span></h3>
+          <span class="hint">Tap the map to choose another place</span>
+        </div>
+        <div style="margin-top:8px">
+          <button type="button" class="loc-btn" id="ecLocate">📍 Use my location</button>
+          <span class="hint" id="ecLocMsg" style="margin-left:8px"></span>
+        </div>
+        <div class="nc-sum" id="ecSum"></div>
+        <div class="nc-chart" id="ecChart"></div>
+      </div>
+    </section>
+
+    <!-- ===== Rainfall nowcast (0-6 h): satellite rain moved forward, blended with WRF ===== -->
+    <section class="panel active" id="nowcast">
+      <div class="fc-head">
+        <div>
+          <h2>Rainfall nowcast: next 6 hours</h2>
+          <p class="fc-run" id="ncRun">Updated every 30 minutes.</p>
+        </div>
+        <a class="loc-btn" id="ncReport" target="_blank" rel="noopener" style="text-decoration:none;align-self:center"
+           href="https://ee.kobotoolbox.org/x/gZ9smtUl?d[/aowatMmdATyF8yPsgTFQEQ/source]=portal">🌧 Report rain</a>
+      </div>
+      <div class="controls">
+        <div class="ctl time-ctl">
+          <span>Time <b id="ncTime">–</b></span>
+          <div class="time-row">
+            <button type="button" class="play step" id="ncPrev" aria-label="Step back">‹</button>
+            <button type="button" class="play" id="ncPlay" aria-label="Play">▶</button>
+            <button type="button" class="play step" id="ncNext" aria-label="Step forward">›</button>
+            <input type="range" id="ncSlider" min="0" max="0" value="0" step="1">
+          </div>
+        </div>
+        <div class="ctl alpha-ctl">
+          <span>Transparency <b id="ncAlphaLabel">20%</b></span>
+          <input type="range" id="ncAlpha" min="0" max="90" value="20" step="5" aria-label="Nowcast layer transparency">
+        </div>
+        <label class="ctl check-ctl">
+          <input type="checkbox" id="ncRegions" checked>
+          <span>Regions</span>
+        </label>
+      </div>
+      <div class="map-wrap">
+        <div id="ncMap"></div>
+        <div class="legend" id="ncLegend"></div>
+        <div class="map-msg" id="ncMsg">Loading the nowcast…</div>
+      </div>
+      <p class="nc-info" id="ncInfo"></p>
+      <div class="point-card" id="ncPoint">
+        <div class="point-head">
+          <h3>Rain at <span id="ncPlace">your location</span></h3>
+          <span class="hint">Tap the map to choose another place</span>
+        </div>
+        <div id="ncLocRow" style="margin-top:8px">
+          <button type="button" class="loc-btn" id="ncLocate">📍 Use my location</button>
+          <span class="hint" id="ncLocMsg" style="margin-left:8px"></span>
+        </div>
+        <div class="nc-sum" id="ncSum"></div>
+        <div class="nc-chart" id="ncChart"></div>
+        <div id="ncCmpWrap" hidden>
+          <h3 style="margin:18px 0 2px;font-size:1rem">Same nowcast made with ECMWF</h3>
+          <div class="nc-sum" id="ncCmpSum"></div>
+          <div class="nc-chart" id="ncCmp"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Saharan dust (global model forecasts + satellite aerosol) ===== -->
+    <section class="panel" id="dust">
+      <div class="fc-head">
+        <div>
+          <h2>Saharan dust</h2>
+          <p class="fc-run" id="dustRun">Global dust forecasts and satellite aerosol observations for Guyana and the tropical Atlantic.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="ctl">
+          <span>Show</span>
+          <select id="dustSel">
+            <optgroup label="Forecast (global model, 5 days)">
+              <option value="camsdust">Dust near the surface, µg/m³ (CAMS)</option>
+              <option value="camsaod">Aerosol optical depth (CAMS)</option>
+            </optgroup>
+            <optgroup label="Observed (satellite)">
+              <option value="goesdust">Dust RGB, every 10 min (GOES-East)</option>
+              <option value="viirsaod">Aerosol optical depth, daily (VIIRS)</option>
+              <option value="ompsai">Aerosol index, daily (OMPS)</option>
+            </optgroup>
+          </select>
+        </label>
+        <div class="ctl time-ctl">
+          <span>Time <b id="dustTime">–</b></span>
+          <div class="time-row">
+            <button type="button" class="play" id="dustPlay" aria-label="Play">▶</button>
+            <input type="range" id="dustSlider" min="0" max="0" value="0" step="1">
+          </div>
+        </div>
+        <div class="ctl alpha-ctl">
+          <span>Transparency <b id="dustAlphaLabel">30%</b></span>
+          <input type="range" id="dustAlpha" min="0" max="90" value="30" step="5" aria-label="Dust layer transparency">
+        </div>
+        <label class="ctl check-ctl">
+          <input type="checkbox" id="dustRegions" checked>
+          <span>Regions</span>
+        </label>
+      </div>
+
+      <div class="map-wrap">
+        <div id="dustMap"></div>
+        <div class="legend sat-legend" id="dustLegend"></div>
+        <div class="map-msg" id="dustMsg">Loading dust data…</div>
+      </div>
+
+      <div class="note" id="dustNote"></div>
+    </section>
+
+    <!-- ===== About WRF write-up ===== -->
+    <section class="panel" id="about">
+      <article class="article">
+        <h2>About the WRF Model</h2>
+        <p class="lede">How the WRF model is used in this research: producing daily rainfall forecasts for the coast, and studying atmospheric extremes and Saharan dust intrusions over Guyana.</p>
+
+        <div class="toc">
+          <b>Contents</b>
+          <ol>
+            <li><a href="#what">What is WRF?</a></li>
+            <li><a href="#why">Why WRF for Guyana</a></li>
+            <li><a href="#apps">Research applications</a></li>
+            <li><a href="#how">How the forecasts are produced</a></li>
+            <li><a href="#config">Model configuration</a></li>
+            <li><a href="#limits">Limitations</a></li>
+            <li><a href="#refs">Key references</a></li>
+          </ol>
+        </div>
+
+        <h3 id="what">1. What is WRF?</h3>
+        <p>
+          The Weather Research and Forecasting (WRF) model is a numerical weather prediction (NWP) system. It solves the equations of
+          atmospheric motion, heat and moisture on a three-dimensional grid. It was developed by a partnership led by the
+          US National Center for Atmospheric Research (NCAR) and NOAA. It is free, open-source community software, used
+          worldwide for operational forecasting and for research. This work uses the Advanced Research WRF (WRF-ARW) core.
+        </p>
+        <p>
+          WRF is a <em>regional</em> (limited-area) model. It takes coarse global data, such as a global forecast or an
+          analysis, and "downscales" it over a chosen region at much finer resolution. Nested domains step the grid down,
+          for example from a regional outer domain to a fine inner domain over the coast. The fine grid can then resolve
+          features that global models smooth out: sea breezes, coastline effects, the daily growth of the boundary layer and
+          individual storm systems.
+        </p>
+        <p>
+          <b>WRF-Chem</b> is a version of WRF that also simulates gases and aerosols, such as dust, alongside the weather.
+          The two are coupled: weather moves the dust, and the dust in turn can affect radiation, clouds and rainfall.
+          WRF-Chem includes dust-emission schemes (for example GOCART) that lift dust from desert surfaces and carry it
+          downwind, which makes it possible to simulate Saharan dust crossing the Atlantic.
+        </p>
+
+        <h3 id="why">2. Why WRF for Guyana</h3>
+        <ul>
+          <li><b>Flood-prone, low-lying coast.</b> Much of the coastal plain, including Georgetown, lies at or below high-tide level and relies on gravity drainage through sluices and on conservancy storage. A few hours of intense rain at high tide can cause flooding.</li>
+          <li><b>Convective rainfall.</b> Much of the heavy rain comes from short-lived, localised convective storms. They are small in area and develop quickly, so coarse global models often misplace or underestimate them.</li>
+          <li><b>Atmospheric extremes.</b> The ITCZ, the trade winds, the Atlantic subtropical high and ENSO combine to produce episodes of extreme rainfall, heat, humidity anomalies and reduced visibility, with risks for public health, transport, agriculture and disaster preparedness.</li>
+          <li><b>Saharan dust.</b> Dust from North Africa regularly crosses the Atlantic. It affects air quality, visibility and the atmosphere's radiation balance. It is well studied over the Caribbean islands but much less so over the Guiana Shield.</li>
+          <li><b>Sparse observations.</b> Rain-gauge coverage is limited, and Guyana has no ground-based aerosol monitoring site (such as an AERONET station). A model gives a spatially complete picture that complements gauges, satellites and reanalysis.</li>
+          <li><b>Few local modelling studies.</b> Published WRF work over Guyana is minimal. Rama Rao et al. (2012) evaluated WRF for rainfall over Guyana and showed that results are sensitive to the choice of physics schemes, but no study has yet modelled dust transport here.</li>
+        </ul>
+
+        <h3 id="apps">3. Research applications</h3>
+
+        <p><b>a) Daily rainfall forecasts.</b> WRF is run to produce the Day 1 and Day 2 accumulated rainfall maps on this site.
+          These give drainage and conservancy managers, the Civil Defence Commission and residents one to two days to prepare
+          for heavy rain: pre-draining canals, scheduling pumps and sluice openings, and moving assets.</p>
+
+        <p><b>b) Atmospheric extremes and Saharan dust intrusions.</b> A Faculty research project aims to give the first
+          integrated assessment of atmospheric extremes and Saharan dust over Guyana. It combines observations, satellite
+          remote sensing and WRF/WRF-Chem modelling. Its objectives are to:</p>
+        <ul>
+          <li>quantify extremes in key weather variables (rainfall, temperature, humidity and visibility) and how they vary between seasons and years;</li>
+          <li>determine how often Saharan dust reaches Guyana, how strong the intrusions are and when in the year they occur;</li>
+          <li>use WRF/WRF-Chem to simulate dust transport and its interaction with local weather, and test how accurately the model can do this;</li>
+          <li>analyse historical trends using observations and reanalysis datasets;</li>
+          <li>make recommendations for national forecasting, monitoring and environmental management.</li>
+        </ul>
+
+        <p><b>How dust events are identified.</b> The daily MODIS MAIAC aerosol optical depth (AOD) record over Georgetown and
+          the coastal belt was screened for 2003–2025. High-AOD days were then checked against MERRA-2 reanalysis to confirm
+          that dust, not other aerosols, dominated. Three dust-dominated events were selected for detailed study:
+          <b>20 July 2007</b>, <b>2 June 2014</b> and <b>10 June 2021</b>. Each event is examined by combining several
+          independent lines of evidence:</p>
+        <div class="flow">
+          <div class="step"><b>Satellite</b>MODIS MAIAC and VIIRS Deep Blue aerosol optical depth</div>
+          <div class="step"><b>Reanalysis</b>CAMS EAC4 and MERRA-2 dust and total AOD</div>
+          <div class="step"><b>Trajectories</b>NOAA HYSPLIT back-trajectories at 500, 1,500 and 3,000 m</div>
+          <div class="step"><b>WRF</b>Local weather: boundary-layer height, winds, humidity and rainfall</div>
+        </div>
+
+        <p><b>What WRF contributes.</b> In the 10 June 2021 case study, WRF was run to describe the local weather during the
+          event. The run tracked the height of the boundary layer, the layer of air near the surface that is mixed each day,
+          along with winds at several heights, temperature, humidity and rainfall at Georgetown. Early results (draft, under
+          departmental review) suggest that the dust arrived as an elevated layer, above the height the local boundary layer
+          reached. They also suggest that the steady east-northeasterly flow in the model matched the trans-Atlantic
+          pathway traced by HYSPLIT. The 2014 event has been simulated, and its post-processing is in progress.</p>
+
+        <p><b>Next steps.</b> Full WRF-Chem runs with a dust-emission scheme are planned, so that dust transport is simulated
+          directly rather than taken from reanalysis. The runs will be checked against satellite AOD and reanalysis. Planned
+          analyses will also test how dust reaches the surface, for example by mixing over the ocean or by settling out of the
+          elevated layer, and whether rainfall and dust loading are linked.</p>
+
+        <h3 id="how">4. How the forecasts are produced</h3>
+        <p>Each daily forecast cycle follows the standard WRF workflow. Research runs for past events use the same steps, but take their starting data from archived analyses or reanalysis instead of a live forecast.</p>
+        <div class="flow">
+          <div class="step"><b>1. Global input</b>Download global data (e.g. GFS forecast, NCEP FNL or ERA5) for initial and boundary conditions</div>
+          <div class="arrow">→</div>
+          <div class="step"><b>2. WPS</b>Define the domains and interpolate terrain, land use and global fields onto the WRF grid</div>
+          <div class="arrow">→</div>
+          <div class="step"><b>3. real.exe</b>Build the initial state and lateral boundary conditions</div>
+          <div class="arrow">→</div>
+          <div class="step"><b>4. wrf.exe</b>Run the model forward through the forecast or event period</div>
+          <div class="arrow">→</div>
+          <div class="step"><b>5. Post-processing</b>Convert the GRIB output for both domains into web data for the interactive maps, or extract time series and profiles for research</div>
+        </div>
+        <p>
+          The <a href="#" data-goto="domain1">Domain 1</a> (15 km, regional), <a href="#" data-goto="domain2">Domain 2</a> (5 km, coast)
+          and Domain 3 (5 km, Region 9, when the run includes it) tabs show the output on an interactive map. You can switch between Day 1 and Day 2, step through the forecast hour by hour,
+          choose rainfall, temperature, humidity or wind, and click any point for its forecast over the full run.
+        </p>
+
+        <h3 id="config">5. Model configuration</h3>
+        <p>Settings for each strand of work. The dust columns are taken from the case-study draft and the research proposal.</p>
+        <div class="table-wrap">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Setting</th><th>Daily rainfall forecasts</th><th>Dust case study (10 June 2021)</th><th>Planned WRF/WRF-Chem</th></tr></thead>
+          <tbody>
+            <tr><td>Model</td><td>WRF-ARW v4.1.2</td><td>WRF-ARW, weather only (no chemistry)</td><td>WRF and WRF-Chem</td></tr>
+            <tr><td>Initial / boundary data</td><td>NCEP GFS 0.25° from NOMADS; boundaries updated every 3 h</td><td>NCEP FNL Operational Global Analysis (ds083.2)</td><td>ERA5</td></tr>
+            <tr><td>Domains &amp; grid spacing</td><td>d01: 15 km, 101 × 106 grid points (regional). d02: 5 km, 180 × 207 grid points over Guyana, one-way nest. Mercator, centred 4.39°N 58.56°W</td><td>15 km parent, 5 km nest; two-way nesting; Mercator, centred on the Guyana coast</td><td>12 km outer; 4 km inner over Guyana, extending over the Caribbean and tropical Atlantic</td></tr>
+            <tr><td>Run length</td><td>Two cycles a day (06 and 12 UTC): 54 h and 48 h ahead, 3-hourly output</td><td>138 h (7–12 June 2021), 3-hourly output</td><td>Event simulations</td></tr>
+            <tr><td>Microphysics</td><td>WSM 5-class</td><td class="tbc">To be added</td><td>Thompson or Lin</td></tr>
+            <tr><td>Cumulus scheme</td><td>Kain–Fritsch (both domains)</td><td class="tbc">To be added</td><td class="tbc">To be added</td></tr>
+            <tr><td>Boundary layer</td><td>Mellor–Yamada–Janjić (MYJ)</td><td class="tbc">To be added</td><td>YSU</td></tr>
+            <tr><td>Land surface</td><td>Noah LSM</td><td class="tbc">To be added</td><td>Noah LSM</td></tr>
+            <tr><td>Radiation</td><td>RRTM longwave, Dudhia shortwave</td><td class="tbc">To be added</td><td>RRTMG</td></tr>
+            <tr><td>Dust emission</td><td>Not used</td><td>Not modelled; dust from CAMS EAC4 and MERRA-2</td><td>GOCART or MOSAIC</td></tr>
+            <tr><td>Evaluation</td><td class="tbc">To be added</td><td>Compared with HYSPLIT, CAMS EAC4, MERRA-2 and VIIRS</td><td>RMSE, MAE, bias and correlation against observations and AOD</td></tr>
+          </tbody>
+        </table></div>
+        </div>
+
+        <h3 id="limits">6. Limitations</h3>
+        <p><b>Rainfall maps</b></p>
+        <ul>
+          <li><b>Location errors.</b> The model may predict a storm correctly but place it tens of kilometres away. Treat a heavy-rain area as a signal for the wider region, not an exact spot.</li>
+          <li><b>Timing.</b> Rain predicted for late in one day may arrive early the next, or the reverse.</li>
+          <li><b>Day 2 is less certain than Day 1.</b> Forecast errors grow with lead time.</li>
+          <li><b>Single run.</b> These maps come from one model run, not an ensemble, so they don't show the range of possible outcomes.</li>
+          <li><b>Research, not official.</b> The output is experimental. Official forecasts and warnings come from the Hydrometeorological Service of Guyana.</li>
+        </ul>
+        <p><b>Dust research</b></p>
+        <ul>
+          <li><b>No local ground truth.</b> Guyana has no AERONET station, so satellite, reanalysis and model estimates of dust cannot be checked against local measurements.</li>
+          <li><b>Chemistry not yet modelled.</b> So far WRF has been run for weather only. Dust amounts come from reanalysis, not from a WRF-Chem simulation.</li>
+          <li><b>Reanalyses disagree.</b> CAMS and MERRA-2 can disagree on how much of the aerosol is dust, and both draw on the same satellite data, so they are not fully independent.</li>
+          <li><b>Work in progress.</b> Results from the dust study are preliminary and have not yet been peer-reviewed.</li>
+        </ul>
+
+        <h3 id="refs">7. Key references</h3>
+        <ul class="refs">
+          <li>Skamarock, W. C., et al. (2019). <em>A description of the Advanced Research WRF model version 4</em> (NCAR/TN-556+STR). National Center for Atmospheric Research.</li>
+          <li>Rama Rao, Y. V., Alves, L., Seulall, B., Mitchell, Z., Samaroo, K., &amp; Cummings, G. (2012). Evaluation of the Weather Research and Forecasting (WRF) model over Guyana. <em>Natural Hazards, 61</em>(3), 1243–1261. <a href="https://doi.org/10.1007/s11069-011-9977-3" target="_blank" rel="noopener">doi:10.1007/s11069-011-9977-3</a></li>
+          <li>Flaounas, E., et al. (2017). Sensitivity of the WRF-Chem (v3.6.1) model to different dust emission parametrizations: assessment in the broader Mediterranean region. <em>Geoscientific Model Development, 10</em>(7), 2925–2945. <a href="https://doi.org/10.5194/gmd-10-2925-2017" target="_blank" rel="noopener">doi:10.5194/gmd-10-2925-2017</a></li>
+          <li>Rizza, U., et al. (2016). WRF-Chem simulation of a Saharan dust outbreak over the Mediterranean region. <em>Atmósfera, 29</em>(2), 149–170.</li>
+          <li>Rostkier-Edelstein, D., et al. (2022). Evaluation of WRF-Chem-RTFDDA dust forecasts over the Middle East and North Africa (MENA) region using in-situ and remote-sensing observations. <em>Frontiers in Environmental Science, 10</em>, 981852. <a href="https://doi.org/10.3389/fenvs.2022.981852" target="_blank" rel="noopener">doi:10.3389/fenvs.2022.981852</a></li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ===== Team ===== -->
+    <section class="panel" id="team">
+      <div class="article">
+        <h2>Team</h2>
+        <p class="lede">The people behind the WRF Research forecasts at the Faculty of Earth and Environmental Sciences, University of Guyana.</p>
+        <div class="team-grid">
+          <div class="person">
+            <div class="avatar">CA</div>
+            <h3>Colis Allen</h3>
+            <p class="role">Lecturer I, Department of Environmental Studies</p>
+            <p class="bio">MSc in Water Science and Engineering (Hydroinformatics), IHE Delft, 2019; BSc, Universidad de Oriente, Cuba, 2013. Formerly with the Hydrometeorological Service of Guyana. His MSc research developed flood early warning for Georgetown using rainfall thresholds and numerical weather prediction. Research interests: quantitative precipitation forecasting, integrated water resources management, remote sensing, data analysis and software development.</p>
+            <p class="proj"><b>On this project:</b> WRF model setup and runs; CAMS, VIIRS and MERRA-2 analysis.</p>
+            <a class="profile" href="https://fees.uog.edu.gy/node/311" target="_blank" rel="noopener">FEES profile ↗</a>
+          </div>
+          <div class="person">
+            <div class="avatar">EH</div>
+            <h3>Esan Hamer</h3>
+            <p class="role">Lecturer II, Department of Geography · Assistant Dean, FEES</p>
+            <p class="bio">MSc in Applied Meteorology with Climate and Management, University of Reading, 2017; BSc in Physics, Central University of Las Villas (UCLV), Cuba, 2013. Specialises in climate change, data analytics and environmental modelling, with research interests in climate modelling, remote sensing, and climate change in coastal and agroecological zones.</p>
+            <p class="proj"><b>On this project:</b> Satellite dust-event screening and HYSPLIT trajectory analysis.</p>
+            <a class="profile" href="https://fees.uog.edu.gy/node/275" target="_blank" rel="noopener">FEES profile ↗</a>
+          </div>
+          <div class="person">
+            <div class="avatar">LA</div>
+            <h3>Lyndon Alves</h3>
+            <p class="role">Meteorologist · formerly Hydrometeorological Service of Guyana</p>
+            <p class="bio">Meteorologist and meteorological data analyst, formerly with the National Weather Watch Centre of the Hydrometeorological Service of Guyana. Co-author of the first published evaluation of the WRF model over Guyana (Rama Rao et al., 2012, <em>Natural Hazards</em>) and of "A synoptic overview of the EUREC<sup>4</sup>A field campaign" (Saffin et al., 2026, <em>Quarterly Journal of the Royal Meteorological Society</em>).</p>
+            <p class="proj"><b>On this project:</b> Review and physical interpretation of results.</p>
+            <a class="profile" href="https://community.wmo.int/en/contacts/mr-lyndon-alves" target="_blank" rel="noopener">WMO profile ↗</a>
+          </div>
+          <div class="person">
+            <div class="avatar">LJ</div>
+            <h3>Linda Johnson-Bhola</h3>
+            <p class="role">Dean, Faculty of Earth and Environmental Sciences · Senior Lecturer, Department of Geography</p>
+            <p class="bio">MSc in Urban and Regional Planning, University of the West Indies. Research interests: urban and regional policy, land-use planning, coastal hydro-geomorphic analysis, mangrove management and geographical education. Her published work covers shoreline change, coastal flooding, sea-level rise and smallholder climate adaptation along Guyana's coast.</p>
+            <a class="profile" href="https://fees.uog.edu.gy/node/11" target="_blank" rel="noopener">FEES profile ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+  </div>
+</main>
+
+<footer>
+  WRF Research · Produced by the Faculty of Earth and Environmental Sciences, University of Guyana
+  · <a href="#" id="viewToggle">Team view</a>
+</footer>
+
+
+<script>
+// ======================================================================
+// Tabs  (#about, #day1, #day2, #team in the URL open that tab)
+// ======================================================================
+const TABS = ['about', 'domain1', 'domain2', 'domain3', 'ecmwf', 'nowcast', 'satellite', 'dust', 'team'];
+// ---- public view (default) vs team view ----
+// ?view=team (or the footer link) shows every tab and is remembered on that device; ?view=public goes back.
+// This only hides tabs; it is not a lock (all the data is public anyway).
+const TEAM_TABS = ['domain1', 'domain2', 'domain3', 'ecmwf', 'dust'];
+function setView(v, remember) {
+  document.body.classList.toggle('public', v !== 'team');
+  if (remember) { try { localStorage.setItem('view', v); } catch (e) { /* storage blocked */ } }
+  const t = document.getElementById('viewToggle');
+  if (t) t.textContent = v === 'team' ? 'Public view' : 'Team view';
+}
+(() => {
+  const q = new URLSearchParams(location.search).get('view');
+  let v = q;
+  if (!v) { try { v = localStorage.getItem('view'); } catch (e) { v = null; } }
+  setView(v === 'team' ? 'team' : 'public', !!q);
+})();
+const isTeamView = () => !document.body.classList.contains('public');
+
+const TAB_ALIAS = { day1: ['domain2', 1], day2: ['domain2', 2] };   // old links
+function showPanel(id) {
+  let day = null;
+  if (TAB_ALIAS[id]) [id, day] = TAB_ALIAS[id];
+  if (!TABS.includes(id)) id = 'nowcast';
+  if (TEAM_TABS.includes(id) && !isTeamView()) setView('team', true);   // a shared link to a team tab
+  const panelId = /^domain[123]$/.test(id) ? 'forecast' : id;
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === panelId));
+  document.querySelectorAll('nav.main-tabs button').forEach(b =>
+    b.classList.toggle('active', b.dataset.panel === id));
+  history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+  if (panelId === 'forecast') Forecast.open(+id.slice(-1), day);
+  if (panelId === 'satellite') Satellite.open();
+  if (panelId === 'dust') Dust.open();
+  if (panelId === 'nowcast') Nowcast.open();
+  if (panelId === 'ecmwf') Ecmwf.open();
+}
+document.querySelectorAll('nav.main-tabs button').forEach(btn =>
+  btn.addEventListener('click', () => showPanel(btn.dataset.panel)));
+document.querySelectorAll('[data-goto]').forEach(a =>
+  a.addEventListener('click', e => { e.preventDefault(); showPanel(a.dataset.goto); }));
+
+// ======================================================================
+// Guyana's administrative regions (geoBoundaries, from OpenStreetMap, ODbL)
+// ======================================================================
+const REGION_NUM = {
+  'Barima-Waini': 1, 'Pomeroon-Supenaam': 2, 'Essequibo Islands-West Demerara': 3, 'Demerara-Mahaica': 4,
+  'Mahaica-Berbice': 5, 'East Berbice-Corentyne': 6, 'Cuyuni-Mazaruni': 7, 'Potaro-Siparuni': 8,
+  'Upper Takutu-Upper Essequibo': 9, 'Upper Demerara-Berbice': 10,
+};
+const REGION_FIX = { 'Barina-Waini': 'Barima-Waini' };   // spelling in the source data
+const REGION_CREDIT = 'Regions: <a href="https://www.geoboundaries.org">geoBoundaries</a>, &copy; OpenStreetMap contributors (ODbL)';
+let _regionsP = null, _regionsGJ = null;
+function getRegions() {
+  if (!_regionsP) _regionsP = fetch('https://www.geoboundaries.org/api/current/gbOpen/GUY/ADM1/')
+    .then(r => r.json()).then(api => fetch(api.simplifiedGeometryGeoJSON)).then(r => r.json())
+    .then(gj => {
+      gj.features.forEach(f => {
+        const n = f.properties.shapeName;
+        f.properties.name = REGION_FIX[n] || n;
+        f.properties.num = REGION_NUM[f.properties.name] || '';
+      });
+      _regionsGJ = gj;
+      return gj;
+    });
+  return _regionsP;
+}
+function regionsLayer(map) {
+  // call only after getRegions() has resolved
+  const gj = _regionsGJ;
+  if (!map.getPane('regions')) {
+    map.createPane('regions'); map.getPane('regions').style.zIndex = 640; map.getPane('regions').style.pointerEvents = 'none';
+  }
+  const labels = gj.features.map(f => {
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const ring = polys.map(p => p[0]).sort((a, b) => Math.abs(ringArea(b)) - Math.abs(ringArea(a)))[0];
+    const c = labelPoint(ring);
+    return L.tooltip({ permanent: true, direction: 'center', className: 'region-tip', pane: 'regions' })
+      .setLatLng([c[1], c[0]]).setContent(String(f.properties.num));
+  });
+  return L.layerGroup([
+    L.geoJSON(gj, { pane: 'regions', interactive: false, style: { color: '#3a2a5c', weight: 1.4, opacity: 0.85, fill: false } }),
+    ...labels,
+  ]);
+}
+function ringArea(r) { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]); return a / 2; }
+function inRing(x, y, r) {
+  let inside = false;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function labelPoint(ring) {
+  // area centroid; if it falls outside an odd-shaped region, use the interior point nearest to it
+  let A = 0, cx = 0, cy = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const f = ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+    A += f; cx += (ring[j][0] + ring[i][0]) * f; cy += (ring[j][1] + ring[i][1]) * f;
+  }
+  const c = [cx / (3 * A), cy / (3 * A)];
+  if (inRing(c[0], c[1], ring)) return c;
+  let best = ring[0], bd = Infinity;
+  const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  for (let i = 1; i < 30; i++) for (let k = 1; k < 30; k++) {
+    const x = x0 + (x1 - x0) * i / 30, y = y0 + (y1 - y0) * k / 30;
+    if (inRing(x, y, ring)) { const dd = (x - c[0]) ** 2 + (y - c[1]) ** 2; if (dd < bd) { bd = dd; best = [x, y]; } }
+  }
+  return best;
+}
+
+// ======================================================================
+// Interactive WRF forecast
+// ======================================================================
+const Forecast = (() => {
+  const DATA_URL = 'data/';
+  const TZ = 'America/Guyana';
+  const HOME = { name: 'Georgetown', lat: 6.801, lon: -58.155 };
+
+  // ---- colour scales ----
+  const RAIN_EDGES = [0.2, 1, 2, 5, 10, 15, 20, 30, 40, 50, 75, 100];
+  const RAIN_COLS = ['#bfe6f7', '#86c9ee', '#4a9fdc', '#2166b8', '#1a9850', '#7cc35a',
+                     '#d9ef8b', '#fee08b', '#fdae61', '#f46d43', '#d73027', '#8e1b5b'];
+  const RAMPS = {
+    t2:   { min: 22, max: 36, stops: ['#313695', '#4575b4', '#74add1', '#e0f3f8', '#fee090', '#fdae61', '#f46d43', '#d73027', '#a50026'] },
+    rh2:  { min: 40, max: 100, stops: ['#8c510a', '#bf812d', '#dfc27d', '#f6e8c3', '#c7eae5', '#80cdc1', '#35978f', '#01665e'] },
+    wind: { min: 0, max: 14, stops: ['#f7fcfd', '#ccece6', '#99d8c9', '#66c2a4', '#41ae76', '#238b45', '#fdae61', '#d73027', '#7f0000'] },
+  };
+  const VARS = {
+    rain_acc: { label: 'Rainfall, total so far today', units: 'mm', kind: 'rain' },
+    rain_1h:  { label: 'Rainfall, past hour', units: 'mm', kind: 'rain' },
+    t2:       { label: 'Temperature, 2 m', units: '°C', kind: 'ramp' },
+    rh2:      { label: 'Relative humidity, 2 m', units: '%', kind: 'ramp' },
+    wind:     { label: 'Wind speed, 10 m', units: 'm/s', kind: 'ramp' },
+  };
+
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const RAIN_RGB = RAIN_COLS.map(hex);
+  for (const r of Object.values(RAMPS)) {
+    const s = r.stops.map(hex);
+    r.lut = new Uint8ClampedArray(256 * 3);
+    for (let k = 0; k < 256; k++) {
+      const x = k / 255 * (s.length - 1), i = Math.min(Math.floor(x), s.length - 2), f = x - i;
+      for (let c = 0; c < 3; c++) r.lut[k * 3 + c] = s[i][c] + (s[i + 1][c] - s[i][c]) * f;
+    }
+  }
+
+  // ---- state ----
+  const st = { tab: 2, day: 1, dom: null, mode: null, alpha: 50, varName: 'rain_acc', h: 24, playing: null, point: { ...HOME } };
+  let man = null, map = null, overlay = null, bgOverlay = null, marker = null, ready = false, started = false;
+  const PARENT = 'd01';                                  // shown underneath any nested domain
+  let NEST = null;                                       // the nested domain (d02), if the run has one
+  const cache = {};   // cache[dom][hour] = Uint16Array (all fields)
+  const el = id => document.getElementById(id);
+
+  // ---- geometry: WRF Mercator grid ----
+  const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+  const imerc = y => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180 / Math.PI;
+  function geom(d) {
+    const g = man.domains[d];
+    if (!g._geom) {
+      const dlon = (g.lon1 - g.lon0) / (g.nx - 1);
+      const y0 = merc(g.lat0), y1 = merc(g.lat1), dy = (y1 - y0) / (g.ny - 1);
+      g._geom = {
+        dlon, y0, dy,
+        bounds: [[imerc(y0 - dy / 2), g.lon0 - dlon / 2], [imerc(y1 + dy / 2), g.lon1 + dlon / 2]],
+        ij(lat, lon) {
+          const i = Math.round((lon - g.lon0) / dlon), j = Math.round((merc(lat) - y0) / dy);
+          return (i < 0 || j < 0 || i >= g.nx || j >= g.ny) ? null : [i, j];
+        },
+      };
+    }
+    return g._geom;
+  }
+
+  // ---- data loading ----
+  const hhh = h => String(h).padStart(3, '0');
+  // Download one domain/hour file. Retries brief server errors (GitHub Pages can answer 503
+  // for a minute after a publish) and never caches a failure, so a later attempt can succeed.
+  async function loadHour(d, h) {
+    cache[d] = cache[d] || {};
+    if (!cache[d][h]) {
+      const url = DATA_URL + man.domains[d].file.replace('{hhh}', hhh(h));
+      cache[d][h] = (async () => {
+        for (let attempt = 0; ; attempt++) {
+          try {
+            const r = await fetch(url, { cache: 'no-cache' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return new Uint16Array(await r.arrayBuffer());
+          } catch (e) {
+            if (attempt >= 3) throw e;
+            await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
+          }
+        }
+      })();
+      cache[d][h].catch(() => { delete cache[d][h]; });
+    }
+    return cache[d][h];
+  }
+  async function loadAll(d) {
+    const hs = man.hours.slice(), out = [];
+    const worker = async () => { while (hs.length) { const h = hs.shift(); out.push(await loadHour(d, h).catch(() => null)); } };
+    await Promise.all([1, 2, 3, 4, 5, 6].map(worker));
+  }
+  const fIndex = name => man.fields.findIndex(f => f.name === name);
+  function field(raw, d, name) {               // -> Float32Array (NaN = missing)
+    const g = man.domains[d], n = g.nx * g.ny, k = fIndex(name), f = man.fields[k];
+    const out = new Float32Array(n), off = k * n;
+    for (let p = 0; p < n; p++) {
+      const q = raw[off + p];
+      out[p] = q === man.missing ? NaN : q * f.scale + f.offset;
+    }
+    return out;
+  }
+  const hasHour = h => man.hours.includes(h);
+  let STEP = 1;                                   // output interval (h)
+  const stepText = () => STEP === 1 ? 'past hour' : `past ${STEP} hours`;
+  const prevHour = h => { const i = man.hours.indexOf(h); return i > 0 ? man.hours[i - 1] : h; };
+  const dayStart = () => (st.day - 1) * 24;
+  function dayHours() {
+    return man.hours.filter(h => h > dayStart() && h <= dayStart() + 24);
+  }
+
+  // The values for the current variable / domain / time
+  async function values(d, h, varName) {
+    const raw = await loadHour(d, h);
+    if (varName === 'rain_acc' || varName === 'rain_1h') {
+      const ref = varName === 'rain_acc' ? (hasHour(dayStart()) ? dayStart() : man.hours[0]) : prevHour(h);
+      const a = field(raw, d, 'apcp'), b = field(await loadHour(d, ref), d, 'apcp');
+      for (let p = 0; p < a.length; p++) a[p] = Math.max(0, a[p] - b[p]);
+      return { v: a };
+    }
+    if (varName === 'wind') {
+      const u = field(raw, d, 'u10'), v = field(raw, d, 'v10'), s = new Float32Array(u.length);
+      for (let p = 0; p < u.length; p++) s[p] = Math.hypot(u[p], v[p]);
+      return { v: s, u, vv: v };
+    }
+    return { v: field(raw, d, varName) };
+  }
+
+  // ---- drawing ----
+  function colour(varName, x, rgba, o) {
+    if (!Number.isFinite(x)) { rgba[o + 3] = 0; return; }
+    if (VARS[varName].kind === 'rain') {
+      if (x < RAIN_EDGES[0]) { rgba[o + 3] = 0; return; }
+      let i = RAIN_EDGES.length - 1;
+      while (i > 0 && x < RAIN_EDGES[i]) i--;
+      const c = RAIN_RGB[i];
+      rgba[o] = c[0]; rgba[o + 1] = c[1]; rgba[o + 2] = c[2]; rgba[o + 3] = 255;
+    } else {
+      const r = RAMPS[varName], k = Math.round(Math.max(0, Math.min(1, (x - r.min) / (r.max - r.min))) * 255);
+      rgba[o] = r.lut[k * 3]; rgba[o + 1] = r.lut[k * 3 + 1]; rgba[o + 2] = r.lut[k * 3 + 2]; rgba[o + 3] = 255;
+    }
+  }
+
+  function drawImage(d, vals, hole) {
+    const g = man.domains[d], nx = g.nx, ny = g.ny, V = vals.v;
+    // Upsample with bilinear interpolation of the values, then colour, for smooth edges
+    const s = Math.max(2, Math.ceil(800 / Math.max(nx, ny)));
+    const W = nx * s, H = ny * s;
+    const big = document.createElement('canvas');
+    big.width = W; big.height = H;
+    const ctx = big.getContext('2d'), img = ctx.createImageData(W, H), px = img.data;
+    for (let py = 0; py < H; py++) {
+      const gy = Math.min(ny - 1, Math.max(0, (ny - 1) - ((py + 0.5) / s - 0.5)));   // north at top
+      const j0 = Math.floor(gy), j1 = Math.min(ny - 1, j0 + 1), fy = gy - j0;
+      for (let qx = 0; qx < W; qx++) {
+        const gx = Math.min(nx - 1, Math.max(0, (qx + 0.5) / s - 0.5));
+        const i0 = Math.floor(gx), i1 = Math.min(nx - 1, i0 + 1), fx = gx - i0;
+        const a = V[j0 * nx + i0], b = V[j0 * nx + i1], c = V[j1 * nx + i0], e = V[j1 * nx + i1];
+        let x = (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + e * fx) * fy;
+        if (!Number.isFinite(x)) x = V[Math.round(gy) * nx + Math.round(gx)];
+        colour(st.varName, x, px, (py * W + qx) * 4);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+
+    if (st.varName === 'wind') {                  // wind arrows
+      const step = Math.max(2, Math.round(Math.max(nx, ny) / 22));
+      ctx.strokeStyle = 'rgba(20,33,44,.8)'; ctx.fillStyle = 'rgba(20,33,44,.8)'; ctx.lineWidth = Math.max(2, s / 3.5);
+      for (let j = Math.floor(step / 2); j < ny; j += step)
+        for (let i = Math.floor(step / 2); i < nx; i += step) {
+          const p = j * nx + i, u = vals.u[p], v = vals.vv[p], sp = Math.hypot(u, v);
+          if (!(sp > 0.3)) continue;
+          const cx = (i + .5) * s, cy = (ny - 1 - j + .5) * s, L = step * s * 0.75 * Math.min(1, 0.4 + sp / 10);
+          const ux = u / sp, uy = -v / sp, x0 = cx - ux * L / 2, y0 = cy - uy * L / 2, x1 = cx + ux * L / 2, y1 = cy + uy * L / 2;
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+          const hd = Math.max(6, L * 0.3);
+          ctx.beginPath(); ctx.moveTo(x1, y1);
+          ctx.lineTo(x1 - hd * (ux * .87 - uy * .5), y1 - hd * (uy * .87 + ux * .5));
+          ctx.lineTo(x1 - hd * (ux * .87 + uy * .5), y1 - hd * (uy * .87 - ux * .5));
+          ctx.closePath(); ctx.fill();
+        }
+    }
+    if (hole) {                                   // cut out the nested domain's area
+      const b = geom(d).bounds, hb = geom(hole).bounds;
+      const X = lon => (lon - b[0][1]) / (b[1][1] - b[0][1]) * big.width;
+      const Y = lat => (merc(b[1][0]) - merc(lat)) / (merc(b[1][0]) - merc(b[0][0])) * big.height;
+      ctx.clearRect(X(hb[0][1]), Y(hb[1][0]), X(hb[1][1]) - X(hb[0][1]), Y(hb[0][0]) - Y(hb[1][0]));
+    }
+    return big.toDataURL('image/png');
+  }
+  const layerOpacity = () => 1 - st.alpha / 100;
+
+  let renderSeq = 0, current = null;
+  async function render() {
+    if (!ready || !dayHours().includes(st.h)) return;
+    const seq = ++renderSeq, d = st.dom, h = st.h;
+    let vals;
+    try { vals = await values(d, h, st.varName); }
+    catch (e) {
+      if (seq === renderSeq) { el('mapMsg').textContent = 'This forecast hour could not load. Move the time slider to try again.'; el('mapMsg').hidden = false; }
+      return;
+    }
+    if (seq === renderSeq && /could not load/.test(el('mapMsg').textContent)) el('mapMsg').hidden = true;
+    const withBg = st.mode === 'both' && d !== PARENT && man.domains[PARENT] && (man.domains[PARENT].hours || man.hours).includes(h);
+    const bgVals = withBg ? await values(PARENT, h, st.varName).catch(() => null) : null;
+    if (seq !== renderSeq) return;            // a newer render started meanwhile
+    current = { d, h, vals, bgVals };
+    // Parent domain (d01) underneath, so the whole region is filled
+    if (withBg && bgVals) {
+      const bgUrl = drawImage(PARENT, bgVals, d), bgBounds = geom(PARENT).bounds;
+      if (!bgOverlay) bgOverlay = L.imageOverlay(bgUrl, bgBounds, { opacity: layerOpacity(), interactive: false }).addTo(map);
+      else { bgOverlay.setUrl(bgUrl); bgOverlay.setBounds(L.latLngBounds(bgBounds)); bgOverlay.setOpacity(layerOpacity()); }
+    } else if (bgOverlay) bgOverlay.setOpacity(0);
+    const url = drawImage(d, vals), bounds = geom(d).bounds;
+    if (!overlay) overlay = L.imageOverlay(url, bounds, { opacity: layerOpacity(), interactive: false }).addTo(map);
+    else { overlay.setUrl(url); overlay.setBounds(L.latLngBounds(bounds)); overlay.setOpacity(layerOpacity()); }
+    overlay.bringToFront();
+    el('timeLabel').textContent = timeText(h);
+    drawLegend();
+    updatePoint();
+  }
+
+  // ---- labels ----
+  function validTime(h) { return new Date(Date.parse(man.run) + h * 3600e3); }
+  function timeText(h) {
+    const t = validTime(h);
+    return t.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ })
+      + ' GYT (+' + h + ' h)';
+  }
+  function drawLegend() {
+    const v = VARS[st.varName];
+    let html = `<div class="lg-title">${v.label} (${v.units})</div>`;
+    if (v.kind === 'rain') {
+      html += '<div class="bins">' + RAIN_COLS.map((c, i) =>
+        `<div><i style="background:${c}"></i><span>${RAIN_EDGES[i]}</span></div>`).join('') + '</div>';
+    } else {
+      const r = RAMPS[st.varName];
+      html += `<div class="bar" style="background:linear-gradient(90deg,${r.stops.join(',')})"></div>
+        <div class="ticks"><span>${r.min}</span><span>${(r.min + r.max) / 2}</span><span>${r.max}+</span></div>`;
+    }
+    el('legend').innerHTML = html;
+  }
+  const fmt = (x, u) => Number.isFinite(x) ? (Math.abs(x) >= 10 ? x.toFixed(0) : x.toFixed(1)) + ' ' + u : '–';
+  const latlonText = (lat, lon) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
+  const compass = (u, v) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(((Math.atan2(-u, -v) * 180 / Math.PI) + 360) % 360 / 45) % 8];
+
+  // ---- point forecast ----
+  async function updatePoint() {
+    let d = st.dom, ij = geom(d).ij(st.point.lat, st.point.lon);
+    if (!ij && st.mode === 'both' && d !== PARENT && man.domains[PARENT]) { d = PARENT; ij = geom(d).ij(st.point.lat, st.point.lon); }
+    const reg = regionAt(st.point.lat, st.point.lon);
+    el('pointName').textContent = (st.point.name || latlonText(st.point.lat, st.point.lon))
+      + (reg ? ` · Region ${reg.num}, ${reg.name}` : '');
+    if (!ij) {
+      el('pointNow').innerHTML = `This point is outside the model domains. Pick a point inside the dashed boxes.`;
+      el('pointChart').innerHTML = '';
+      return;
+    }
+    const g = man.domains[d], p = ij[1] * g.nx + ij[0];
+    const dom0 = st.dom, hs = man.hours;
+    let raws;
+    try { raws = await Promise.all(hs.map(h => loadHour(d, h))); }
+    catch (e) {
+      if (dom0 === st.dom) { el('pointNow').textContent = 'The point forecast could not load. Click the map to try again.'; el('pointChart').innerHTML = ''; }
+      return;
+    }
+    if (dom0 !== st.dom) return;
+    const get = (raw, name) => { const k = fIndex(name), f = man.fields[k], q = raw[k * g.nx * g.ny + p]; return q === man.missing ? NaN : q * f.scale + f.offset; };
+    const apcp = raws.map(r => get(r, 'apcp')), t2 = raws.map(r => get(r, 't2'));
+    const i = hs.indexOf(st.h), r = raws[i];
+    if (i < 0 || !r) {                     // e.g. a partial run with no hours for this day
+      el('pointNow').textContent = 'This model run has no forecast for the selected day.';
+      el('pointChart').innerHTML = '';
+      return;
+    }
+    const ds = hs.indexOf(hasHour(dayStart()) ? dayStart() : hs[0]);
+    const u = get(r, 'u10'), v = get(r, 'v10');
+    el('pointNow').innerHTML = `
+      <span>Rain today so far <b>${fmt(apcp[i] - apcp[ds], 'mm')}</b></span>
+      <span>${stepText()[0].toUpperCase() + stepText().slice(1)} <b>${fmt(apcp[i] - apcp[Math.max(0, i - 1)], 'mm')}</b></span>
+      <span>Temperature <b>${fmt(t2[i], '°C')}</b></span>
+      <span>Humidity <b>${fmt(get(r, 'rh2'), '%')}</b></span>
+      <span>Wind <b>${fmt(Math.hypot(u, v), 'm/s')}</b> from ${compass(u, v)}</span>
+      <span>at ${timeText(st.h)} · ${d}</span>`;
+    drawChart(hs, apcp, t2);
+  }
+
+  function drawChart(hs, apcp, t2) {
+    const W = 900, H = 230, L0 = 42, R0 = 42, T0 = 14, B0 = 34, w = W - L0 - R0, hgt = H - T0 - B0;
+    const rain = hs.map((h, i) => i ? Math.max(0, apcp[i] - apcp[i - 1]) : 0);
+    const rmax = Math.max(2, Math.ceil(Math.max(...rain) / 2) * 2);
+    const tmin = Math.floor(Math.min(...t2.filter(Number.isFinite)) - 1), tmax = Math.ceil(Math.max(...t2.filter(Number.isFinite)) + 1);
+    const hmax = hs[hs.length - 1], x = h => L0 + h / hmax * w;
+    const yr = r => T0 + hgt - r / rmax * hgt, yt = t => T0 + hgt - (t - tmin) / (tmax - tmin) * hgt;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hourly rainfall and temperature at the selected point">`;
+    // selected day shading
+    if (dayStart() < hmax)
+      s += `<rect x="${x(dayStart())}" y="${T0}" width="${x(Math.min(dayStart() + 24, hmax)) - x(dayStart())}" height="${hgt}" fill="#eaf4f3"/>`;
+    for (let k = 0; k <= 4; k++) {
+      const yy = T0 + hgt * k / 4;
+      s += `<line x1="${L0}" x2="${L0 + w}" y1="${yy}" y2="${yy}" stroke="#e3e9ee"/>`;
+      s += `<text x="${L0 - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#2166b8">${(rmax * (1 - k / 4)).toFixed(rmax < 8 ? 1 : 0)}</text>`;
+      s += `<text x="${L0 + w + 6}" y="${yy + 4}" font-size="11" fill="#d73027">${(tmax - (tmax - tmin) * k / 4).toFixed(0)}</text>`;
+    }
+    rain.forEach((r, i) => {
+      if (i === 0 || r <= 0.05) return;
+      const xa = x(hs[i - 1]), xb = x(hs[i]), pad = Math.min(2, (xb - xa) * 0.1);
+      s += `<rect x="${xa + pad}" y="${yr(r)}" width="${Math.max(1.5, xb - xa - 2 * pad)}" height="${T0 + hgt - yr(r)}" fill="#4a9fdc"/>`;
+    });
+    s += `<polyline fill="none" stroke="#d73027" stroke-width="2" points="${hs.map((h, i) => `${x(h)},${yt(t2[i])}`).join(' ')}"/>`;
+    s += `<line x1="${x(st.h)}" x2="${x(st.h)}" y1="${T0}" y2="${T0 + hgt}" stroke="#14212c" stroke-dasharray="3,3"/>`;
+    for (let h = 0; h <= hmax; h += (hmax > 24 ? 6 : 3)) {
+      const t = validTime(h).toLocaleString('en-GB', { hour: '2-digit', timeZone: TZ }) + 'h';
+      const day = h % 24 === 0 ? validTime(h).toLocaleString('en-GB', { weekday: 'short', timeZone: TZ }) + ' ' : '';
+      s += `<text x="${x(h)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#5a6b7b">${day}${t}</text>`;
+    }
+    s += `<text x="12" y="${T0 + hgt / 2}" font-size="11" fill="#2166b8" text-anchor="middle" transform="rotate(-90 12 ${T0 + hgt / 2})">Rain (mm per ${STEP === 1 ? 'h' : STEP + ' h'})</text>`;
+    s += `<text x="${W - 4}" y="${T0 + hgt / 2}" font-size="11" fill="#d73027" text-anchor="middle" transform="rotate(90 ${W - 8} ${T0 + hgt / 2})">Temp (°C)</text>`;
+    s += '</svg>';
+    el('pointChart').innerHTML = s;
+  }
+
+  // ---- controls ----
+  function setupControls() {
+    el('daySeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => setDay(+b.dataset.day)));
+    el('varSel').addEventListener('change', e => { st.varName = e.target.value; render(); });
+    el('hourSlider').addEventListener('input', e => { st.h = dayHours()[+e.target.value]; render(); });
+    el('playBtn').addEventListener('click', togglePlay);
+    el('alphaSlider').addEventListener('input', e => {
+      st.alpha = +e.target.value;
+      el('alphaLabel').textContent = st.alpha + '%';
+      if (overlay) overlay.setOpacity(layerOpacity());
+      if (bgOverlay && current && current.bgVals) bgOverlay.setOpacity(layerOpacity());
+    });
+    el('regionsChk').addEventListener('change', e => {
+      if (!regionLayer) return;
+      if (e.target.checked) regionLayer.addTo(map); else map.removeLayer(regionLayer);
+    });
+  }
+  // mode: a domain name (show only that domain) or 'both' (nested domain over the parent)
+  function setDomain(mode, fit) {
+    st.mode = mode;
+    const d = mode === 'both' ? NEST : mode;
+    st.dom = d;
+    if (fit) map.fitBounds(geom(d).bounds, { padding: [10, 10] });
+    loadAll(d); if (mode === 'both') loadAll(PARENT);
+    render();
+  }
+  // Domain N tab shows dNN only (d01 15 km regional; d02, d03 5 km nests)
+  const DEFAULT_POINT = { d02: { name: 'Georgetown', lat: 6.801, lon: -58.155 }, d03: { name: 'Lethem', lat: 3.380, lon: -59.797 } };
+  function domTitle(d) {
+    const g = man.domains[d]; if (!g) return d;
+    const km = Math.round((g.lon1 - g.lon0) / (g.nx - 1) * 111.2 / 5) * 5;
+    return `Domain ${d.replace(/\D/g, '').replace(/^0+/, '')} (${km} km)`;
+  }
+  function applyTab(fit) {
+    const d = 'd0' + st.tab;
+    if (!man.domains[d] && st.tab !== 1 && man.domains.d01) {   // e.g. a d01-only run: go to Domain 1
+      showPanel('domain1');
+      return;
+    }
+    if (!man.domains[d]) {
+      el('fcTitle').textContent = `Domain ${st.tab}`;
+      el('mapMsg').textContent = `This model run has no domain ${st.tab} output.`;
+      el('mapMsg').hidden = false;
+      if (overlay) overlay.setOpacity(0); if (bgOverlay) bgOverlay.setOpacity(0);
+      return;
+    }
+    // If the selected point is outside this domain, move it to the domain's main town
+    if (!geom(d).ij(st.point.lat, st.point.lon) && DEFAULT_POINT[d]) {
+      st.point = { ...DEFAULT_POINT[d] };
+      if (marker) marker.setLatLng([st.point.lat, st.point.lon]);
+    }
+    setDomain(d, fit);
+    setDay(st.day);
+  }
+  function setDay(day) {
+    st.day = day;
+    el('fcTitle').textContent = `${domTitle(st.dom)} · Day ${day}`;
+    el('daySeg').querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.day === day));
+    const hs = dayHours(), s = el('hourSlider');
+    const msg = el('mapMsg');
+    if (!hs.length) {
+      const last = man.hours[man.hours.length - 1];
+      msg.innerHTML = `This model run covers +${man.hours[0]} to +${last} h, so it has no Day ${day} forecast.`;
+      msg.hidden = false; s.disabled = true; el('playBtn').disabled = true;
+      return;
+    }
+    msg.hidden = true; s.disabled = false; el('playBtn').disabled = false;
+    s.max = Math.max(0, hs.length - 1);
+    s.value = s.max;
+    st.h = hs[hs.length - 1];
+    render();
+  }
+  function togglePlay() {
+    const b = el('playBtn');
+    if (st.playing) { clearInterval(st.playing); st.playing = null; b.classList.remove('on'); b.textContent = '▶'; return; }
+    b.classList.add('on'); b.textContent = '❚❚';
+    st.playing = setInterval(() => {
+      const s = el('hourSlider'), n = +s.max + 1;
+      s.value = (+s.value + 1) % n;
+      st.h = dayHours()[+s.value];
+      render();
+    }, 700);
+  }
+
+  // ---- administrative regions (shared helpers at top level) ----
+  let regionLayer = null, regions = [];
+  async function loadRegions() {
+    try {
+      const gj = await getRegions();
+      gj.features.forEach(f => {
+        const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+        regions.push({ name: f.properties.name, num: f.properties.num, polys });
+      });
+      regionLayer = regionsLayer(map);
+      if (el('regionsChk').checked) regionLayer.addTo(map);
+      map.attributionControl.addAttribution(REGION_CREDIT);
+      if (ready && st.dom) updatePoint();
+    } catch (e) {
+      const c = el('regionsChk'); c.checked = false; c.disabled = true;
+      c.parentElement.title = 'Region boundaries could not be loaded';
+    }
+  }
+  function regionAt(lat, lon) {
+    for (const reg of regions)
+      for (const p of reg.polys)
+        if (inRing(lon, lat, p[0]) && !p.slice(1).some(h => inRing(lon, lat, h))) return reg;
+    return null;
+  }
+
+  // ---- map ----
+  function setupMap() {
+    map = L.map('map', { zoomSnap: 0.25, worldCopyJump: false });
+    // Esri light grey canvas: base layer under the forecast, labels on top (no API key needed)
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16,
+      attribution: 'Base map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+    }).addTo(map);
+    map.createPane('labels'); map.getPane('labels').style.zIndex = 650; map.getPane('labels').style.pointerEvents = 'none';
+    L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'labels', maxZoom: 16 }).addTo(map);
+    for (const d of Object.keys(man.domains))
+    {
+      const b = geom(d).bounds;
+      L.rectangle(b, { color: '#14212c', weight: 1, dashArray: '5,5', fill: false, interactive: false }).addTo(map);
+      L.tooltip({ permanent: true, direction: 'right', className: 'dom-tip', offset: [2, 10] })
+        .setLatLng([b[1][0], b[0][1]]).setContent(d).addTo(map);
+    }
+    loadRegions();
+    marker = L.circleMarker([st.point.lat, st.point.lon], { radius: 6, color: '#14212c', weight: 2, fillColor: '#fff', fillOpacity: 1 }).addTo(map);
+    map.on('click', e => {
+      st.point = { lat: e.latlng.lat, lon: e.latlng.lng, name: null };
+      marker.setLatLng(e.latlng);
+      updatePoint();
+    });
+    map.on('mousemove', e => {
+      if (!current) return;
+      const box = el('hoverBox');
+      let dd = current.d, vv = current.vals, ij = geom(dd).ij(e.latlng.lat, e.latlng.lng);
+      if (!ij && current.bgVals) { dd = PARENT; vv = current.bgVals; ij = geom(dd).ij(e.latlng.lat, e.latlng.lng); }
+      if (!ij) { box.hidden = true; return; }
+      const x = vv.v[ij[1] * man.domains[dd].nx + ij[0]];
+      box.hidden = false;
+      box.textContent = `${latlonText(e.latlng.lat, e.latlng.lng)} · ${fmt(x, VARS[st.varName].units)} (${dd})`;
+    });
+    map.on('mouseout', () => { el('hoverBox').hidden = true; });
+  }
+
+  // ---- start-up ----
+  async function start() {
+    started = true;
+    try {
+      const r = await fetch(DATA_URL + 'manifest.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error('manifest ' + r.status);
+      man = await r.json();
+    } catch (e) {
+      el('mapMsg').innerHTML = location.protocol === 'file:'
+        ? 'The forecast data can\'t load when this page is opened as a file.<br>View it on GitHub Pages, or run <code>python -m http.server</code> in this folder and open <code>http://localhost:8000</code>.'
+        : 'No forecast data available yet (data/manifest.json not found).';
+      return;
+    }
+    if (typeof L === 'undefined') { el('mapMsg').textContent = 'The map library could not load. Check your internet connection.'; return; }
+    el('demoBanner').hidden = !man.demo;
+    STEP = Math.min(...man.hours.slice(1).map((h, i) => h - man.hours[i])) || 1;
+    NEST = man.domains[PARENT] ? (Object.keys(man.domains).find(k => k !== PARENT) || null) : null;
+    VARS.rain_1h.label = 'Rainfall, ' + stepText();
+    el('varSel').querySelector('option[value="rain_1h"]').textContent = `Rainfall, ${stepText()} (mm)`;
+    const run = new Date(Date.parse(man.run));
+    const ageH = (Date.now() - run) / 3600e3;
+    el('fcRun').innerHTML = `Model run: ${run.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC`
+      + (ageH > 36 ? ' <b style="color:#b26a00">· This forecast is out of date</b>' : '');
+    setupMap(); setupControls();
+    // Nest tabs appear only when the run has that nest (the operational run may be d01 only)
+    document.querySelector('nav.main-tabs button[data-panel="domain2"]').hidden = !man.domains.d02;
+    document.querySelector('nav.main-tabs button[data-panel="domain3"]').hidden = !man.domains.d03;
+    ready = true;
+    await loadHour(st.tab === 2 && NEST ? NEST : PARENT, man.hours[0]);
+    applyTab(true);
+  }
+
+  return {
+    open(tab, day) {
+      const changed = st.tab !== tab;
+      st.tab = tab;
+      if (day) st.day = day;
+      if (!started) { start(); return; }
+      if (map) setTimeout(() => map.invalidateSize(), 0);
+      if (ready) applyTab(changed);
+    },
+  };
+})();
+
+
+// ======================================================================
+// Satellite rainfall (NASA GIBS: IMERG and GOES-East)
+// ======================================================================
+const Satellite = (() => {
+  const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/';
+  const SOURCES = {
+    imerg30: {
+      layer: 'IMERG_Precipitation_Rate_30min', step: 30, frames: 48, daily: false,
+      legend: 'https://gibs.earthdata.nasa.gov/legends/GPM_Precipitation_Rate_H.svg',
+      note: 'NASA GPM IMERG Early Run: rain rate (mm/h) for each 30-minute period, combining microwave and infrared satellite data. It is usually 4–7 hours behind real time.',
+      label: t => `${fmtTime(t)} (30-min rate)`,
+    },
+    goesir: {
+      layer: 'GOES-East_ABI_Band13_Clean_Infrared', step: 10, frames: 72, daily: false,
+      legend: 'https://gibs.earthdata.nasa.gov/legends/Clean_Longwave_Infrared_Window_Band_H.svg',
+      note: 'NOAA GOES-East ABI band 13 (10.3 µm) cloud-top brightness temperature, every 10 minutes, about an hour behind real time. The coldest (brightest) tops mark deep convective clouds most likely to be producing heavy rain.',
+      label: t => fmtTime(t),
+    },
+    imergday: {
+      layer: 'IMERG_Precipitation_Rate', step: 1440, frames: 10, daily: true,
+      legend: 'https://gibs.earthdata.nasa.gov/legends/GPM_Precipitation_Rate_H.svg',
+      note: 'NASA GPM IMERG daily average rain rate (mm/h; multiply by 24 for the daily total in mm), for UTC days.',
+      label: t => t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + ' (UTC day)',
+    },
+    // Ground radars (Timehri, Boa Vista, Kourou, Venezuela) through the free RainViewer API:
+    // past 2 hours in 10-min frames, zoom <= 7, one colour scheme (2 = Universal Blue)
+    radar: {
+      rainviewer: true, step: 10, frames: 13, daily: false, zmax: 7,
+      title: 'Radar rain intensity',
+      legendHtml: '<div style="font-size:.75rem">Light rain in pale blue; heavier rain in deeper blue, then yellow, orange and red. '
+        + 'Grey shading marks areas outside radar range.</div>',
+      note: 'Ground weather radars combined by <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>: '
+        + 'Hydromet\'s Doppler radar at Timehri (the coast, about 220 km around it), SIPAM\'s Boa Vista radar (Region 9 and the south-west) '
+        + 'and Météo-France\'s Kourou radar, every 10 minutes for the last 2 hours. The central interior is outside radar range; '
+        + 'use the satellite layers there. Radar can show false echoes near the radar site and miss rain far from it.',
+      label: t => fmtTime(t),
+    },
+  };
+  let rv = null, rvLayer = null;   // RainViewer frame list, and its coverage shading
+  const el = id => document.getElementById(id);
+  const st = { src: 'imerg30', times: [], i: 0, alpha: 30, playing: null };
+  let map = null, layer = null, regLayer = null, started = false, loadSeq = 0;
+
+  const fmtTime = t => t.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guyana' })
+    + ' GYT · ' + ago(t);
+  function ago(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    return m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`;
+  }
+  const isoMin = d => d.toISOString().slice(0, 19) + 'Z';
+  const isoDay = d => d.toISOString().slice(0, 10);
+
+  // Ask GIBS which times exist (a few hundred bytes), then keep the latest N
+  async function fetchTimes(src) {
+    const S = SOURCES[src], now = new Date();
+    if (S.rainviewer) {
+      const j = await fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' }).then(r => r.json());
+      rv = { host: j.host, paths: new Map(j.radar.past.map(f => [f.time * 1000, f.path])) };
+      return j.radar.past.map(f => new Date(f.time * 1000));
+    }
+    const from = new Date(now - (S.frames + 12) * S.step * 60000);
+    const span = S.daily ? `${isoDay(from)}--${isoDay(now)}` : `${isoMin(from)}--${isoMin(now)}`;
+    const xml = await fetch(`${GIBS}1.0.0/${S.layer}/default/GoogleMapsCompatible_Level6/all/${span}.xml`).then(r => r.text());
+    const dom = (xml.match(/<Domain>([^<]*)<\/Domain>/) || [])[1] || '';
+    const times = [];
+    for (const part of dom.split(',').filter(Boolean)) {
+      const [a, b, per] = part.split('/');
+      const start = new Date(a.length === 10 ? a + 'T00:00:00Z' : a), end = new Date((b || a).length === 10 ? (b || a) + 'T00:00:00Z' : (b || a));
+      const stepMs = per ? (per.startsWith('P1D') ? 864e5 : (parseInt(per.replace(/\D/g, '')) || 1) * (per.endsWith('H') ? 3600e3 : 60000)) : 0;
+      for (let t = +start; t <= +end && stepMs; t += stepMs) times.push(new Date(t));
+      if (!stepMs) times.push(start);
+    }
+    return times.slice(-S.frames);
+  }
+  const tileUrl = (src, t) => {
+    const S = SOURCES[src], ts = S.daily ? isoDay(t) : isoMin(t);
+    if (S.rainviewer) return `${rv.host}${rv.paths.get(+t)}/256/{z}/{x}/{y}/2/1_0.png`;
+    return `${GIBS}${S.layer}/default/${ts}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`;
+  };
+
+  // Swap frames without flicker: load the new layer underneath, then remove the old one
+  function show(i) {
+    const t = st.times[i];
+    if (!t) return;
+    st.i = i;
+    el('satTime').textContent = SOURCES[st.src].label(t);
+    const seq = ++loadSeq;
+    const next = L.tileLayer(tileUrl(st.src, t), {
+      maxNativeZoom: SOURCES[st.src].zmax || 6, maxZoom: 12, opacity: 0, pane: 'sat',
+      attribution: SOURCES[st.src].rainviewer ? '<a href="https://www.rainviewer.com" target="_blank" rel="noopener">Weather data by RainViewer</a>'
+        : 'Satellite: NASA GIBS / GPM IMERG, NOAA GOES-East',
+    }).addTo(map);
+    next.once('load', () => {
+      if (seq !== loadSeq) { map.removeLayer(next); return; }
+      next.setOpacity(1 - st.alpha / 100);
+      if (layer) map.removeLayer(layer);
+      layer = next;
+    });
+  }
+
+  async function setSource(src) {
+    st.src = src;
+    if (st.playing) togglePlay();
+    const S = SOURCES[src];
+    el('satLegend').innerHTML = S.legendHtml ? `<div class="lg-title">${S.title}</div>${S.legendHtml}`
+      : `<div class="lg-title">${src === 'goesir' ? 'Cloud-top temperature' : 'Rain rate (mm/h)'}</div><div class="${src === 'goesir' ? '' : 'rain-only'}"><img src="${S.legend}" alt="Colour scale"></div>`;
+    // Radar: shade the area the radars can see, so "no rain" and "no radar" look different
+    if (rvLayer) { map.removeLayer(rvLayer); rvLayer = null; }
+    if (S.rainviewer) {
+      rvLayer = L.tileLayer('https://tilecache.rainviewer.com/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png',
+        { maxNativeZoom: 7, maxZoom: 12, opacity: 0.25, pane: 'sat' }).addTo(map);
+    }
+    el('satNote').innerHTML = `<b style="color:var(--text)">About this layer.</b> ${S.note} Satellite estimates can miss or misplace rain, especially light rain and very short, intense showers.`;
+    el('satMsg').hidden = false; el('satMsg').textContent = 'Loading satellite data…';
+    try {
+      st.times = await fetchTimes(src);
+    } catch (e) { st.times = []; }
+    if (st.src !== src) return;
+    if (!st.times.length) { el('satMsg').textContent = 'Satellite data could not be loaded right now. Try again later.'; return; }
+    el('satMsg').hidden = true;
+    const sl = el('satSlider');
+    sl.max = st.times.length - 1; sl.value = sl.max;
+    show(st.times.length - 1);
+  }
+
+  // Check for new images every 5 minutes while the tab is open. If the viewer was on the
+  // newest frame, jump to the new one; otherwise just extend the slider.
+  async function refresh() {
+    if (!started || document.hidden || el('satellite').classList.contains('active') === false) return;
+    const src = st.src;
+    let times;
+    try { times = await fetchTimes(src); } catch (e) { return; }
+    if (src !== st.src || !times.length) return;
+    const lastOld = st.times[st.times.length - 1], lastNew = times[times.length - 1];
+    if (lastOld && +lastNew === +lastOld) { el('satTime').textContent = SOURCES[src].label(st.times[st.i]); return; }   // refresh "x min ago"
+    const sl = el('satSlider'), atEnd = st.i === st.times.length - 1;
+    const cur = st.times[st.i];
+    st.times = times;
+    sl.max = times.length - 1;
+    if (atEnd && !st.playing) { sl.value = sl.max; show(times.length - 1); }
+    else { const k = times.findIndex(t => +t === +cur); st.i = k >= 0 ? k : 0; sl.value = st.i; }
+  }
+  setInterval(refresh, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+  function togglePlay() {
+    const b = el('satPlay');
+    if (st.playing) { clearInterval(st.playing); st.playing = null; b.classList.remove('on'); b.textContent = '▶'; return; }
+    b.classList.add('on'); b.textContent = '❚❚';
+    st.playing = setInterval(() => {
+      const sl = el('satSlider'), n = +sl.max + 1;
+      sl.value = (+sl.value + 1) % n;
+      show(+sl.value);
+    }, 900);
+  }
+
+  function start() {
+    started = true;
+    if (typeof L === 'undefined') { el('satMsg').textContent = 'The map library could not load. Check your internet connection.'; return; }
+    map = L.map('satMap', { zoomSnap: 0.25 }).setView([5.0, -59.0], 6);
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, attribution: 'Base map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+    }).addTo(map);
+    map.createPane('sat'); map.getPane('sat').style.zIndex = 450;
+    map.createPane('labels'); map.getPane('labels').style.zIndex = 650; map.getPane('labels').style.pointerEvents = 'none';
+    L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'labels', maxZoom: 16 }).addTo(map);
+    getRegions().then(() => {
+      regLayer = regionsLayer(map);
+      if (el('satRegions').checked) regLayer.addTo(map);
+      map.attributionControl.addAttribution(REGION_CREDIT);
+    }).catch(() => { const c = el('satRegions'); c.checked = false; c.disabled = true; });
+
+    el('satSel').addEventListener('change', e => setSource(e.target.value));
+    el('satSlider').addEventListener('input', e => show(+e.target.value));
+    el('satPlay').addEventListener('click', togglePlay);
+    el('satAlpha').addEventListener('input', e => {
+      st.alpha = +e.target.value; el('satAlphaLabel').textContent = st.alpha + '%';
+      if (layer) layer.setOpacity(1 - st.alpha / 100);
+    });
+    el('satRegions').addEventListener('change', e => {
+      if (!regLayer) return;
+      if (e.target.checked) regLayer.addTo(map); else map.removeLayer(regLayer);
+    });
+    setSource(st.src);
+  }
+
+  return {
+    open() {
+      if (!started) start();
+      else { setTimeout(() => map.invalidateSize(), 0); if (st.times.length) setSource(st.src); }
+    },
+  };
+})();
+
+
+// ======================================================================
+// Saharan dust: CAMS global forecasts (through Open-Meteo) and satellite aerosol (NASA GIBS)
+// ======================================================================
+const Dust = (() => {
+  const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/';
+  // CAMS is sampled every 1° over Guyana and the tropical Atlantic, so plumes can be seen on their way in
+  const GRID = { lat0: -4, lat1: 24, lon0: -75, lon1: -15, d: 1 };
+  const UP = 10;   // values are interpolated onto a grid 10x finer before colouring
+  const DUST_STEPS = [[10, '#fff3b0'], [20, '#ffe08a'], [50, '#ffc04d'], [100, '#f59a23'], [200, '#d9661f'], [500, '#a8401a'], [1000, '#6b2410']];
+  const AOD_STEPS = [[0.1, '#fff7bc'], [0.2, '#fee391'], [0.3, '#fec44f'], [0.5, '#fe9929'], [0.7, '#ec7014'], [1.0, '#cc4c02'], [1.5, '#8c2d04']];
+  const CAMS_CREDIT = 'Dust forecast: <a href="https://atmosphere.copernicus.eu">Copernicus Atmosphere Monitoring Service</a> via <a href="https://open-meteo.com">Open-Meteo</a>';
+  const SOURCES = {
+    camsdust: {
+      kind: 'cams', field: 'dust', steps: DUST_STEPS, unit: 'µg/m³', title: 'Dust near the surface (µg/m³)',
+      label: 'Dust near the surface',
+      level: v => v < 20 ? 'clear' : v < 50 ? 'light dust' : v < 100 ? 'moderate dust' : v < 200 ? 'high dust' : 'very high dust',
+      note: 'ECMWF CAMS global forecast of dust concentration near the ground (model grid about 0.4°, roughly 45 km), for 5 days in 3-hour steps. Above about 50 µg/m³ a Saharan dust episode is usually noticeable as haze; above 100 µg/m³ air quality is poor. Click the map for the value at a point.',
+    },
+    camsaod: {
+      kind: 'cams', field: 'aerosol_optical_depth', steps: AOD_STEPS, unit: '', title: 'Aerosol optical depth at 550 nm',
+      label: 'Aerosol optical depth',
+      level: v => v < 0.2 ? 'low' : v < 0.4 ? 'moderate' : v < 0.7 ? 'high' : 'very high',
+      note: 'ECMWF CAMS global forecast of total aerosol optical depth: how much the whole column of air dims sunlight. Over the tropical Atlantic, values above about 0.3 are usually Saharan dust. Dust can be thick aloft while the air at ground level stays fairly clean, so compare with the surface dust map. Click the map for the value at a point.',
+    },
+    goesdust: {
+      kind: 'gibs', layer: 'GOES-East_ABI_Dust', tms: 'GoogleMapsCompatible_Level7', zmax: 7, step: 10, frames: 72, daily: false,
+      title: 'Dust RGB', legend: null,
+      note: 'NOAA GOES-East ABI Dust RGB, every 10 minutes, about an hour behind real time. Dust shows as bright pink to magenta; thick, cold cloud tops as dark red; low cloud as pale purple; clear sea as blue. Dust under thick cloud cannot be seen.',
+    },
+    viirsaod: {
+      kind: 'gibs', layer: 'VIIRS_NOAA20_AOD_Deep_Blue_Land_Ocean', tms: 'GoogleMapsCompatible_Level6', zmax: 6, step: 1440, frames: 10, daily: true,
+      title: 'Aerosol optical depth', legend: 'https://gibs.earthdata.nasa.gov/legends/MODIS_VIIRS_AOD_H.svg',
+      note: 'NASA VIIRS (NOAA-20) Deep Blue aerosol optical depth, one early-afternoon pass per day. It is the observed counterpart of the CAMS optical depth forecast. Gaps are where cloud or sun glint blocked the view.',
+    },
+    ompsai: {
+      kind: 'gibs', layer: 'OMPS_NOAA21_NadirMapper_AerosolIndex_380', tms: 'GoogleMapsCompatible_Level6', zmax: 6, step: 1440, frames: 10, daily: true,
+      title: 'UV aerosol index', legend: 'https://gibs.earthdata.nasa.gov/legends/OMPS_Aerosol_Index_H.svg',
+      note: 'NOAA-21 OMPS ultraviolet aerosol index, daily. It picks out light-absorbing aerosols such as dust and smoke, including above cloud, where optical depth products have gaps. Values above about 1 suggest dust or smoke.',
+    },
+  };
+  const el = id => document.getElementById(id);
+  const st = { src: 'camsdust', times: [], i: 0, alpha: 30, playing: null };
+  let map = null, layer = null, regLayer = null, started = false, loadSeq = 0;
+  let cams = null, camsP = null;
+
+  const gyt = t => t.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guyana' }) + ' GYT';
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`; };
+  const ahead = t => { const h = Math.round((t - Date.now()) / 36e5); return Math.abs(h) < 2 ? 'now' : h > 0 ? `in ${h} h` : `${-h} h ago`; };
+  const dayLabel = t => t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + ' (UTC day)';
+  const isoMin = d => d.toISOString().slice(0, 19) + 'Z';
+  const isoDay = d => d.toISOString().slice(0, 10);
+  function label(t) {
+    const S = SOURCES[st.src];
+    if (S.kind === 'cams') return `${gyt(t)} · ${ahead(t)}`;
+    return S.daily ? dayLabel(t) : `${gyt(t)} · ${ago(t)}`;
+  }
+
+  // ---------- CAMS forecast grid ----------
+  // The server fetches the CAMS grid twice a day (scripts/cams_dust.py, called by run_daily.sh)
+  // and publishes it in data/dust/. Browsers never call Open-Meteo directly: its free tier
+  // counts every grid point as a request, so one map load per visitor would hit the limit.
+  function loadCams() {
+    if (cams && Date.now() - cams.loaded < 3 * 3600e3) return Promise.resolve(cams);
+    if (camsP) return camsP;
+    const base = 'data/dust/', bust = '?t=' + Math.floor(Date.now() / 6e5);
+    camsP = fetch(base + 'manifest.json' + bust).then(r => { if (!r.ok) throw new Error('nodata'); return r.json(); })
+      .then(man => Promise.all(['dust', 'aerosol_optical_depth'].map(f =>
+        fetch(base + man.fields[f].file + '?t=' + encodeURIComponent(man.fetched)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+          .then(buf => {
+            const u = new Uint16Array(buf), n = man.grid.nlat * man.grid.nlon, sc = man.fields[f].scale;
+            return man.times.map((_, k) => Float32Array.from(u.subarray(k * n, (k + 1) * n), v => v === man.missing ? NaN : v / sc));
+          })))
+        .then(([dust, aod]) => {
+          Object.assign(GRID, man.grid);
+          cams = { times: man.times.map(t => new Date(t)), nlat: man.grid.nlat, nlon: man.grid.nlon,
+            fetched: new Date(man.fetched.replace(/Z$/, ':00Z')), loaded: Date.now(), dust, aerosol_optical_depth: aod };
+          return cams;
+        }))
+      .finally(() => { camsP = null; });
+    return camsP;
+  }
+
+  function valueAt(a, lat, lon) {   // bilinear interpolation in the 1° grid
+    const y = (lat - GRID.lat0) / GRID.d, x = (lon - GRID.lon0) / GRID.d;
+    if (y < 0 || x < 0 || y > cams.nlat - 1 || x > cams.nlon - 1) return NaN;
+    const r = Math.min(Math.floor(y), cams.nlat - 2), c = Math.min(Math.floor(x), cams.nlon - 2), fy = y - r, fx = x - c, n = cams.nlon;
+    return (a[r * n + c] * (1 - fx) + a[r * n + c + 1] * fx) * (1 - fy) + (a[(r + 1) * n + c] * (1 - fx) + a[(r + 1) * n + c + 1] * fx) * fy;
+  }
+  function hex(c) { return [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)); }
+
+  function camsImage(S, i) {
+    const a = cams[S.field][i], W = (cams.nlon - 1) * UP + 1, H = (cams.nlat - 1) * UP + 1;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), steps = S.steps.map(([v, c]) => [v, hex(c)]);
+    for (let py = 0; py < H; py++) {
+      const lat = GRID.lat1 - py / UP * GRID.d;
+      for (let px = 0; px < W; px++) {
+        const v = valueAt(a, lat, GRID.lon0 + px / UP * GRID.d);
+        let col = null;
+        for (const [t, c] of steps) { if (v >= t) col = c; else break; }
+        if (!col) continue;
+        const o = (py * W + px) * 4;
+        img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 235;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv.toDataURL();
+  }
+
+  // ---------- NASA GIBS satellite layers ----------
+  async function gibsTimes(S) {
+    const now = new Date(), from = new Date(now - (S.frames + 12) * S.step * 60000);
+    const span = S.daily ? `${isoDay(from)}--${isoDay(now)}` : `${isoMin(from)}--${isoMin(now)}`;
+    const xml = await fetch(`${GIBS}1.0.0/${S.layer}/default/${S.tms}/all/${span}.xml`).then(r => r.text());
+    const dom = (xml.match(/<Domain>([^<]*)<\/Domain>/) || [])[1] || '';
+    const times = [];
+    for (const part of dom.split(',').filter(Boolean)) {
+      const [a, b, per] = part.split('/');
+      const d = s => new Date(s.length === 10 ? s + 'T00:00:00Z' : s);
+      const start = d(a), end = d(b || a);
+      const stepMs = per ? (per.startsWith('P1D') ? 864e5 : (parseInt(per.replace(/\D/g, '')) || 1) * (per.endsWith('H') ? 3600e3 : 60000)) : 0;
+      if (!stepMs) { times.push(start); continue; }
+      for (let t = +start; t <= +end; t += stepMs) times.push(new Date(t));
+    }
+    return times.slice(-S.frames);
+  }
+
+  // ---------- display ----------
+  function swapIn(next) {
+    const seq = ++loadSeq;
+    next.addTo(map);
+    const done = () => {
+      if (seq !== loadSeq) { map.removeLayer(next); return; }
+      next.setOpacity(1 - st.alpha / 100);
+      if (layer) map.removeLayer(layer);
+      layer = next;
+    };
+    if (next instanceof L.TileLayer) next.once('load', done); else done();
+  }
+
+  function show(i) {
+    const t = st.times[i], S = SOURCES[st.src];
+    if (!t) return;
+    st.i = i;
+    el('dustTime').textContent = label(t);
+    if (S.kind === 'cams') {
+      swapIn(L.imageOverlay(camsImage(S, i), [[GRID.lat0, GRID.lon0], [GRID.lat1, GRID.lon1]],
+        { pane: 'sat', opacity: 0, attribution: CAMS_CREDIT }));
+    } else {
+      const ts = S.daily ? isoDay(t) : isoMin(t);
+      const tl = L.tileLayer(`${GIBS}${S.layer}/default/${ts}/${S.tms}/{z}/{y}/{x}.png`, {
+        maxNativeZoom: S.zmax, maxZoom: 12, opacity: 0, pane: 'sat',
+        attribution: 'Satellite: NASA GIBS / NOAA GOES-East, VIIRS, OMPS',
+      });
+      tl.on('tileerror', e => {   // GIBS sometimes fails a tile once; try it again after a moment
+        const im = e.tile;
+        if (im.dataset.retry) return;
+        im.dataset.retry = 1;
+        setTimeout(() => { im.src = im.src.split('?')[0] + '?retry=1'; }, 1500);
+      });
+      swapIn(tl);
+    }
+  }
+
+  function legendHtml(S) {
+    if (S.kind === 'cams') {
+      const bins = S.steps.map(([v, c]) => `<div><i style="background:${c}"></i><span>${v}</span></div>`).join('');
+      return `<div class="lg-title">${S.title}</div><div class="bins">${bins}</div>`;
+    }
+    if (!S.legend) return `<div class="lg-title">${S.title}</div><div style="font-size:.75rem">Dust: <b style="color:#d6338a">pink / magenta</b></div>`;
+    return `<div class="lg-title">${S.title}</div><img src="${S.legend}" alt="Colour scale">`;
+  }
+
+  async function setSource(src) {
+    st.src = src;
+    if (st.playing) togglePlay();
+    const S = SOURCES[src];
+    el('dustLegend').innerHTML = legendHtml(S);
+    el('dustNote').innerHTML = `<b style="color:var(--text)">About this layer.</b> ${S.note}`;
+    el('dustMsg').hidden = false; el('dustMsg').textContent = S.kind === 'cams' ? 'Loading the CAMS dust forecast…' : 'Loading satellite data…';
+    let times = [], nodata = false;
+    try { times = S.kind === 'cams' ? (await loadCams()).times : await gibsTimes(S); } catch (e) { times = []; nodata = e.message === 'nodata'; }
+    if (st.src !== src) return;
+    el('dustRun').textContent = S.kind === 'cams' && cams
+      ? `CAMS global forecast, retrieved ${gyt(cams.fetched)}. Updated twice a day.`
+      : 'Global dust forecasts and satellite aerosol observations for Guyana and the tropical Atlantic.';
+    if (!times.length) {
+      el('dustMsg').textContent = nodata ? 'The dust forecast has not been published yet. It appears after the next forecast update.'
+        : 'Dust data could not be loaded right now. Try again later.';
+      return;
+    }
+    st.times = times;
+    el('dustMsg').hidden = true;
+    let i = times.length - 1;
+    // today's daily swaths are still arriving, so open on the last complete day
+    if (S.daily && i > 0 && isoDay(times[i]) === isoDay(new Date())) i--;
+    if (!S.daily && S.kind === 'gibs') i = Math.max(0, i - 2);   // the newest GOES frames are often still filling in
+    if (S.kind === 'cams') {   // start at the step closest to now
+      let best = Infinity;
+      times.forEach((t, k) => { const d = Math.abs(t - Date.now()); if (d < best) { best = d; i = k; } });
+    }
+    const sl = el('dustSlider');
+    sl.max = times.length - 1; sl.value = i;
+    show(i);
+  }
+
+  // Every 5 minutes while the tab is open: new satellite frames, or a fresh CAMS forecast once
+  // the one in memory is over 3 hours old.
+  async function refresh() {
+    if (!started || document.hidden || !el('dust').classList.contains('active')) return;
+    const S = SOURCES[st.src];
+    if (S.kind === 'cams') {
+      if (cams && Date.now() - cams.loaded >= 3 * 3600e3 && !st.playing) setSource(st.src);
+      else if (st.times[st.i]) el('dustTime').textContent = label(st.times[st.i]);
+      return;
+    }
+    const src = st.src;
+    let times;
+    try { times = await gibsTimes(S); } catch (e) { return; }
+    if (src !== st.src || !times.length) return;
+    const lastOld = st.times[st.times.length - 1], lastNew = times[times.length - 1];
+    if (lastOld && +lastNew === +lastOld) { el('dustTime').textContent = label(st.times[st.i]); return; }
+    const sl = el('dustSlider'), atEnd = st.i === st.times.length - 1, cur = st.times[st.i];
+    st.times = times; sl.max = times.length - 1;
+    if (atEnd && !st.playing) { sl.value = sl.max; show(times.length - 1); }
+    else { const k = times.findIndex(t => +t === +cur); st.i = k >= 0 ? k : 0; sl.value = st.i; }
+  }
+  setInterval(refresh, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+  function togglePlay() {
+    const b = el('dustPlay');
+    if (st.playing) { clearInterval(st.playing); st.playing = null; b.classList.remove('on'); b.textContent = '▶'; return; }
+    b.classList.add('on'); b.textContent = '❚❚';
+    st.playing = setInterval(() => {
+      const sl = el('dustSlider'), n = +sl.max + 1;
+      sl.value = (+sl.value + 1) % n;
+      show(+sl.value);
+    }, 900);
+  }
+
+  function onMapClick(e) {
+    const S = SOURCES[st.src];
+    if (S.kind !== 'cams' || !cams || !st.times[st.i]) return;
+    const v = valueAt(cams[S.field][st.i], e.latlng.lat, e.latlng.lng);
+    if (!isFinite(v)) return;
+    const txt = S.unit ? `${Math.round(v)} ${S.unit}` : v.toFixed(2);
+    L.popup().setLatLng(e.latlng).setContent(
+      `<div class="dust-pop">${S.label}<br><b>${txt}</b> · ${S.level(v)}<br><small>${gyt(st.times[st.i])}</small></div>`).openOn(map);
+  }
+
+  function start() {
+    started = true;
+    if (typeof L === 'undefined') { el('dustMsg').textContent = 'The map library could not load. Check your internet connection.'; return; }
+    map = L.map('dustMap', { zoomSnap: 0.25 }).setView([7.0, -52.0], 4.5);
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, attribution: 'Base map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+    }).addTo(map);
+    map.createPane('sat'); map.getPane('sat').style.zIndex = 450;
+    map.createPane('labels'); map.getPane('labels').style.zIndex = 650; map.getPane('labels').style.pointerEvents = 'none';
+    L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'labels', maxZoom: 16 }).addTo(map);
+    getRegions().then(() => {
+      regLayer = regionsLayer(map);
+      if (el('dustRegions').checked) regLayer.addTo(map);
+      map.attributionControl.addAttribution(REGION_CREDIT);
+    }).catch(() => { const c = el('dustRegions'); c.checked = false; c.disabled = true; });
+
+    map.on('click', onMapClick);
+    el('dustSel').addEventListener('change', e => setSource(e.target.value));
+    el('dustSlider').addEventListener('input', e => show(+e.target.value));
+    el('dustPlay').addEventListener('click', togglePlay);
+    el('dustAlpha').addEventListener('input', e => {
+      st.alpha = +e.target.value; el('dustAlphaLabel').textContent = st.alpha + '%';
+      if (layer) layer.setOpacity(1 - st.alpha / 100);
+    });
+    el('dustRegions').addEventListener('change', e => {
+      if (!regLayer) return;
+      if (e.target.checked) regLayer.addTo(map); else map.removeLayer(regLayer);
+    });
+    setSource(st.src);
+  }
+
+  return {
+    open() {
+      if (!started) start();
+      else { setTimeout(() => map.invalidateSize(), 0); refresh(); }
+    },
+  };
+})();
+
+
+// ======================================================================
+// Rainfall nowcast (0-6 h), made on the server every 30 min by scripts/nowcast.py
+// ======================================================================
+const Nowcast = (() => {
+  const EDGES = [0.2, 1, 2, 5, 10, 15, 20, 30, 40, 50, 75, 100];
+  const COLS = ['#bfe6f7', '#86c9ee', '#4a9fdc', '#2166b8', '#1a9850', '#7cc35a',
+                '#d9ef8b', '#fee08b', '#fdae61', '#f46d43', '#d73027', '#8e1b5b'];
+  const RGB = COLS.map(c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)));
+  const DIRS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+  const el = id => document.getElementById(id);
+  const st = { i: 0, alpha: 20, playing: null, pt: null };
+  let map = null, layer = null, regLayer = null, started = false, nc = null, ptMarker = null;
+  const RADIUS_KM = 6;   // rain at a place = mean within this distance (the estimate is not exact to the street)
+  const colourFor = v => { let k = -1; for (let j = 0; j < EDGES.length; j++) if (v >= EDGES[j]) k = j; return k < 0 ? '#e3e9ee' : COLS[k]; };
+
+  const gyt = t => t.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guyana' }) + ' GYT';
+  const hm = t => t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guyana' });
+
+  async function load() {
+    const base = 'data/nowcast/';
+    const man = await fetch(base + 'manifest.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('nodata'); return r.json(); });
+    if (nc && nc.man.generated === man.generated) return false;
+    const g = man.grid, n = g.nlat * g.nlon, bust = '?t=' + encodeURIComponent(man.generated);
+    const [ob, rb] = await Promise.all([man.obs.file, man.rain.file].map(f => fetch(base + f + bust).then(r => r.arrayBuffer())));
+    const dec = (u, sc) => Float32Array.from(u, v => v === man.missing ? NaN : v / sc);
+    const ru = new Uint16Array(rb);
+    const model = async key => {
+      if (!man[key]) return null;
+      try {
+        const u = new Uint16Array(await fetch(base + man[key].file + bust).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }));
+        return man.steps.map((_, k) => dec(u.subarray(k * n, (k + 1) * n), man[key].scale));
+      } catch (e) { return null; }
+    };
+    const [wrfSteps, ecSteps, ecnSteps] = await Promise.all([model('wrf'), model('ecmwf'), model('rain_ecmwf')]);
+    nc = {
+      man, g, wrf: wrfSteps, ecmwf: ecSteps, ecn: ecnSteps,
+      obs: dec(new Uint16Array(ob), man.obs.scale),
+      rain: man.steps.map((_, k) => dec(ru.subarray(k * n, (k + 1) * n), man.rain.scale)),
+      issued: new Date(man.issued.replace(/Z$/, ':00Z')),
+      ends: man.steps.map(t => new Date(t.replace(/Z$/, ':00Z'))),
+    };
+    return true;
+  }
+
+  function field(i) { return i === 0 ? nc.obs : nc.rain[i - 1]; }
+
+  function image(a) {
+    const { nlat, nlon } = nc.g;
+    const cv = document.createElement('canvas'); cv.width = nlon; cv.height = nlat;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(nlon, nlat);
+    for (let r = 0; r < nlat; r++) for (let c = 0; c < nlon; c++) {
+      const v = a[r * nlon + c];
+      if (!(v >= EDGES[0])) continue;
+      let k = 0; while (k + 1 < EDGES.length && v >= EDGES[k + 1]) k++;
+      const o = ((nlat - 1 - r) * nlon + c) * 4;
+      img.data[o] = RGB[k][0]; img.data[o + 1] = RGB[k][1]; img.data[o + 2] = RGB[k][2]; img.data[o + 3] = 230;
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv.toDataURL();
+  }
+
+  function label(i) {
+    if (i === 0) return `Now: ${gyt(nc.issued)}`;
+    const a = i === 1 ? nc.issued : nc.ends[i - 2], b = nc.ends[i - 1];
+    return `${hm(a)}–${hm(b)} GYT (in ${(i * nc.man.rain.step_min / 60).toFixed(1).replace('.0', '')} h)`;
+  }
+
+  function legend(i) {
+    const bins = EDGES.slice(0, 9).map((v, k) => `<div><i style="background:${COLS[k]}"></i><span>${v}</span></div>`).join('');
+    el('ncLegend').innerHTML = `<div class="lg-title">${i === 0 ? 'Rain rate now (mm/h)' : 'Rain in 30 minutes (mm)'}</div><div class="bins">${bins}</div>`;
+  }
+
+  function setStep(i) {
+    const sl = el('ncSlider');
+    i = Math.max(0, Math.min(+sl.max, i));
+    sl.value = i;
+    show(i);
+  }
+
+  function show(i) {
+    st.i = i;
+    drawChart();
+    el('ncTime').textContent = label(i);
+    legend(i);
+    const g = nc.g, h = g.d / 2;
+    const next = L.imageOverlay(image(field(i)), [[g.lat0 - h, g.lon0 - h], [g.lat1 + h, g.lon1 + h]],
+      { pane: 'sat', opacity: 1 - st.alpha / 100, attribution: 'Nowcast: GOES-East (NOAA) + WRF, UG FEES' }).addTo(map);
+    if (layer) map.removeLayer(layer);
+    layer = next;
+  }
+
+  // ---- rain at one place: summary + bar chart of the next 6 h ----
+  function series(lat, lon) {
+    const g = nc.g, out = [];
+    const r0 = Math.floor((lat - g.lat0) / g.d), c0 = Math.floor((lon - g.lon0) / g.d);
+    const span = Math.ceil(RADIUS_KM / (g.d * 111)) + 1;
+    const cells = [];
+    for (let r = r0 - span; r <= r0 + span + 1; r++) for (let c = c0 - span; c <= c0 + span + 1; c++) {
+      if (r < 0 || c < 0 || r >= g.nlat || c >= g.nlon) continue;
+      const dy = (g.lat0 + r * g.d - lat) * 111.2, dx = (g.lon0 + c * g.d - lon) * 111.2 * Math.cos(lat * Math.PI / 180);
+      if (dx * dx + dy * dy <= RADIUS_KM * RADIUS_KM) cells.push(r * g.nlon + c);
+    }
+    if (!cells.length) return null;
+    const mean = a => { let s = 0, n = 0; for (const k of cells) if (isFinite(a[k])) { s += a[k]; n++; } return n ? s / n : NaN; };
+    const cover = a => { let w = 0, n = 0; for (const k of cells) if (isFinite(a[k])) { n++; if (a[k] >= 0.2) w++; } return n ? w / n : 0; };
+    return { now: mean(nc.obs), steps: nc.rain.map(mean), cover: nc.rain.map(cover),
+      wrf: nc.wrf ? nc.wrf.map(mean) : null, ecmwf: nc.ecmwf ? nc.ecmwf.map(mean) : null,
+      ecn: nc.ecn ? nc.ecn.map(mean) : null, ecnCover: nc.ecn ? nc.ecn.map(cover) : null };
+  }
+
+  // Plain words for a window: how much of the area around the place gets measurable rain
+  // (>= 0.2 mm per 30 min) and how heavy it is where it falls (light < 2.5 mm/h, moderate < 7.6,
+  // heavy above). Rain amounts alone can't tell a passing shower from steady rain.
+  function outlook(mm, cov, steps) {
+    const pct = Math.round(cov * 10) * 10;
+    const rate = cov > 0 ? 2 * mm / steps / cov : 0;          // mm/h where it rains
+    if (cov < 0.1) return { txt: 'No rain expected', pct: 0 };
+    const how = rate < 2.5 ? 'light' : rate < 7.6 ? 'moderate' : 'heavy';
+    const cap = w => w[0].toUpperCase() + w.slice(1);
+    if (cov < 0.3) return { txt: `Isolated ${how} showers possible (${pct}%)`, pct };
+    if (cov < 0.6) return { txt: `${cap(how)} showers likely (${pct}%)`, pct };
+    return { txt: `${cap(how)} rain (${pct}%)`, pct };
+  }
+  function windowWords(vals, covs, from, to) {
+    const mm = vals.slice(from, to).reduce((a, b) => a + (isFinite(b) ? b : 0), 0);
+    return outlook(mm, Math.max(0, ...covs.slice(from, to)), to - from);
+  }
+  function pctLabels(covs, vals, L0, bw, yTop) {      // small "%" above bars where rain covers >= 10%
+    let out = '';
+    covs.forEach((c, k) => {
+      if (c >= 0.1) out += `<text x="${L0 + (k + 0.5) * bw}" y="${yTop(vals[k]) - 4}" font-size="10" text-anchor="middle" fill="#3d4d59">${Math.round(c * 10) * 10}%</text>`;
+    });
+    return out;
+  }
+
+  function drawChart() {
+    if (!nc || !st.pt) return;
+    const s = series(st.pt.lat, st.pt.lon);
+    if (!s) {
+      el('ncSum').textContent = 'This place is outside the nowcast area (Guyana and its neighbours).';
+      el('ncChart').innerHTML = '';
+      return;
+    }
+    const v = s.steps.map(x => isFinite(x) ? x : 0);
+    const tot1 = v[0] + v[1], tot6 = v.reduce((a, b) => a + b, 0);
+    const kmax = v.indexOf(Math.max(...v));
+    const a = kmax === 0 ? nc.issued : nc.ends[kmax - 1];
+    const o1 = windowWords(v, s.cover, 0, 2), o6 = windowWords(v, s.cover, 0, v.length);
+    el('ncSum').innerHTML = `Next hour: <b>${o1.txt}</b> · next 6 h: <b>${o6.txt}</b><br>`
+      + (tot6 < 0.3 ? `Raining now: ${isFinite(s.now) && s.now >= 0.2 ? s.now.toFixed(1) + ' mm/h' : 'no'}.`
+      : `Now: ${isFinite(s.now) && s.now >= 0.2 ? s.now.toFixed(1) + ' mm/h' : 'dry'} · next hour ${tot1.toFixed(1)} mm`
+        + ` · next 6 h ${tot6.toFixed(1)} mm · heaviest ${hm(a)}–${hm(nc.ends[kmax])} GYT (${v[kmax].toFixed(1)} mm)`);
+    // bars
+    const W = Math.max(300, Math.min(900, el('ncChart').clientWidth || 640)), H = 170, L0 = 30, R = 20, B = 26, T = 24, n = v.length, bw = (W - L0 - R) / n;
+    const ecMax = s.ecn ? Math.max(0, ...s.ecn.filter(isFinite)) : 0;   // shared scale with the ECMWF chart
+    const top = Math.max(2, Math.ceil(Math.max(...v, ecMax) / 2) * 2);
+    const y = x => T + (H - T - B) * (1 - x / top);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Rain in each 30 minutes for the next 6 hours">`;
+    for (const t of [0, top / 2, top]) {
+      svg += `<line x1="${L0}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3e9ee"/>`
+        + `<text x="${L0 - 5}" y="${y(t) + 4}" font-size="11" text-anchor="end" fill="#6b7a86">${t}</text>`;
+    }
+    svg += `<text x="${L0 - 5}" y="10" font-size="10" text-anchor="end" fill="#6b7a86">mm</text>`;
+    v.forEach((x, k) => {
+      const x0 = L0 + k * bw + 2, h = Math.max(x > 0 ? 1.5 : 0, (H - T - B) * x / top);
+      const sel = st.i === k + 1;
+      svg += `<rect class="bar" data-k="${k + 1}" x="${x0}" y="${H - B - h}" width="${bw - 4}" height="${h}" rx="2" fill="${colourFor(x)}"`
+        + `${sel ? ' stroke="#14212c" stroke-width="2"' : ''}><title>${hm(k ? nc.ends[k - 1] : nc.issued)}–${hm(nc.ends[k])}: ${x.toFixed(1)} mm</title></rect>`
+        + `<rect class="bar" data-k="${k + 1}" x="${x0}" y="${T}" width="${bw - 4}" height="${H - T - B}" fill="transparent"/>`;
+      if (k % 2 === 1) svg += `<text x="${L0 + (k + 1) * bw}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#6b7a86">${hm(nc.ends[k])}</text>`;
+    });
+    svg += pctLabels(s.cover, v, L0, bw, y);
+    svg += `<line x1="${L0}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#b8c4cc"/></svg>`;
+    svg += '<div class="hint" style="font-size:.78rem">Rain in each 30 minutes (GYT); the % is how much of the area around the place gets measurable rain. Tap a bar to see it on the map.</div>';
+    el('ncChart').innerHTML = svg;
+    el('ncChart').querySelectorAll('rect.bar').forEach(b => b.addEventListener('click', () => {
+      if (st.playing) togglePlay();
+      setStep(+b.dataset.k);
+    }));
+    drawCompare(s);
+  }
+
+  // ---- second chart: the same nowcast made with ECMWF's winds and rain instead of WRF's ----
+  function drawCompare(s) {
+    const wrap = el('ncCmpWrap');
+    const v = s && s.ecn && s.ecn.some(x => isFinite(x)) ? s.ecn.map(x => isFinite(x) ? x : 0) : null;
+    if (!v || !nc.man.rain_ecmwf || !nc.man.rain_ecmwf.run) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    const w = s.steps.map(x => isFinite(x) ? x : 0);
+    const tot = a => a.reduce((p, x) => p + x, 0);
+    const t1w = w[0] + w[1], t6w = tot(w), t1e = v[0] + v[1], t6e = tot(v);
+    const m = nc.man.rain_ecmwf.motion || {};
+    const DIRS8 = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+    const run = nc.man.rain_ecmwf.run;
+    const runT = new Date(/T\d\dZ$/.test(run) ? run.replace(/Z$/, ':00:00Z') : run);
+    const ce = s.ecnCover || v.map(() => 0);
+    const e1 = windowWords(v, ce, 0, 2), e6 = windowWords(v, ce, 0, v.length);
+    el('ncCmpSum').innerHTML = `Next hour: <b>${e1.txt}</b> · next 6 h: <b>${e6.txt}</b><br>`
+      + `Next hour ${t1e.toFixed(1)} mm · next 6 h ${t6e.toFixed(1)} mm <span class="hint">(with WRF: ${t1w.toFixed(1)} and ${t6w.toFixed(1)} mm)</span>`;
+    const W = Math.max(300, Math.min(900, el('ncCmp').clientWidth || 640)), H = 170, L0 = 30, R = 20, B = 26, T = 24, n = v.length, bw = (W - L0 - R) / n;
+    const top = Math.max(2, Math.ceil(Math.max(...v, ...w) / 2) * 2);     // same scale as the WRF chart's peak
+    const y = x => T + (H - T - B) * (1 - x / top);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Rain in each 30 minutes for the next 6 hours, nowcast made with ECMWF">`;
+    for (const t of [0, top / 2, top]) svg += `<line x1="${L0}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3e9ee"/><text x="${L0 - 5}" y="${y(t) + 4}" font-size="11" text-anchor="end" fill="#6b7a86">${t}</text>`;
+    svg += `<text x="${L0 - 5}" y="10" font-size="10" text-anchor="end" fill="#6b7a86">mm</text>`;
+    v.forEach((x, k) => {
+      const x0 = L0 + k * bw + 2, h = Math.max(x > 0 ? 1.5 : 0, (H - T - B) * x / top);
+      svg += `<rect x="${x0}" y="${H - B - h}" width="${bw - 4}" height="${h}" rx="2" fill="${colourFor(x)}"><title>${hm(k ? nc.ends[k - 1] : nc.issued)}–${hm(nc.ends[k])}: ${x.toFixed(1)} mm</title></rect>`;
+      if (k % 2 === 1) svg += `<text x="${L0 + (k + 1) * bw}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#6b7a86">${hm(nc.ends[k])}</text>`;
+    });
+    svg += pctLabels(ce, v, L0, bw, y);
+    svg += `<line x1="${L0}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#b8c4cc"/></svg>`;
+    const mv = m.method === 'satellite' ? 'satellite cloud motion (agrees with ECMWF winds)'
+      : m.method === 'ecmwf_steering_wind' ? 'ECMWF mid-level winds' : 'no motion';
+    svg += `<div class="hint" style="font-size:.78rem">Same satellite rain, moved ${m.speed_kmh >= 3 ? DIRS8[Math.round(m.toward_deg / 45) % 8] + ' at ' + Math.round(m.speed_kmh) + ' km/h' : ''} using ${mv}, `
+      + `and blended with ECMWF rain (run ${runT.toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guyana' })} GYT). Both charts use the same scale.</div>`;
+    el('ncCmp').innerHTML = svg;
+  }
+
+  let rsz = null;
+  window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(drawChart, 200); });
+
+  function setPoint(lat, lon, name, save) {
+    st.pt = { lat, lon, name };
+    el('ncPlace').textContent = name;
+    if (ptMarker) ptMarker.setLatLng([lat, lon]);
+    else if (map) ptMarker = L.circleMarker([lat, lon], { radius: 7, color: '#14212c', weight: 2, fillColor: '#fff', fillOpacity: 1, pane: 'labels' }).addTo(map);
+    if (save) { try { localStorage.setItem('ncPoint', JSON.stringify(st.pt)); } catch (e) { /* storage blocked */ } }
+    drawChart();
+  }
+
+  function locate() {
+    const msg = el('ncLocMsg');
+    if (!navigator.geolocation) { msg.textContent = 'This browser cannot share its location; tap the map instead.'; return; }
+    msg.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(p => {
+      msg.textContent = '';
+      setPoint(p.coords.latitude, p.coords.longitude, 'your location', true);
+      map.setView([p.coords.latitude, p.coords.longitude], Math.max(map.getZoom(), 8));
+    }, e => {
+      msg.textContent = e.code === 1 ? 'Location permission was refused; tap the map to choose a place.'
+        : 'Your location could not be found; tap the map to choose a place.';
+    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 });
+  }
+
+  function info() {
+    const m = nc.man.motion, age = Math.round((Date.now() - nc.issued) / 60000);
+    const dir = DIRS[Math.round(m.toward_deg / 45) % 8];
+    const moving = m.method === 'none' || m.speed_kmh < 3 ? 'Rain is not moving much.'
+      : `Rain is moving ${dir} at about ${Math.round(m.speed_kmh)} km/h.`;
+    el('ncRun').innerHTML = `Updated ${gyt(nc.issued)}, ${age} min ago`
+      + (age > 75 ? ' <b style="color:#b26a00">· out of date</b>' : '') + '. New maps every 30 minutes.';
+    el('ncInfo').textContent = `${moving} Based on satellite images and our WRF forecast.`;
+  }
+
+  async function refresh(force) {
+    if (!started || (!force && (document.hidden || !el('nowcast').classList.contains('active')))) return;
+    let changed;
+    try { changed = await load(); }
+    catch (e) {
+      el('ncMsg').hidden = false;
+      el('ncMsg').textContent = e.message === 'nodata' ? 'The nowcast has not been published yet.' : 'The nowcast could not be loaded right now. Try again later.';
+      return;
+    }
+    el('ncMsg').hidden = true;
+    info();
+    if (!changed) { el('ncTime').textContent = label(st.i); return; }
+    const sl = el('ncSlider');
+    sl.max = nc.man.steps.length;
+    if (+sl.value > +sl.max) sl.value = 0;
+    show(+sl.value);
+  }
+  setInterval(() => refresh(false), 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(false); });
+
+  function togglePlay() {
+    const b = el('ncPlay');
+    if (st.playing) { clearInterval(st.playing); st.playing = null; b.classList.remove('on'); b.textContent = '▶'; return; }
+    b.classList.add('on'); b.textContent = '❚❚';
+    st.playing = setInterval(() => {
+      const sl = el('ncSlider');
+      sl.value = (+sl.value + 1) % (+sl.max + 1);
+      show(+sl.value);
+    }, 900);
+  }
+
+  function onClick(e) {
+    if (!nc) return;
+    const g = nc.g, r = Math.round((e.latlng.lat - g.lat0) / g.d), c = Math.round((e.latlng.lng - g.lon0) / g.d);
+    if (r < 0 || c < 0 || r >= g.nlat || c >= g.nlon) return;
+    const v = field(st.i)[r * g.nlon + c];
+    if (!isFinite(v)) return;
+    const txt = st.i === 0 ? `${v.toFixed(1)} mm/h now` : `${v.toFixed(1)} mm in this 30 min`;
+    L.popup().setLatLng(e.latlng).setContent(`<b>${txt}</b><br><small>${label(st.i)}</small>`).openOn(map);
+    setPoint(e.latlng.lat, e.latlng.lng, `${e.latlng.lat.toFixed(2)}°N, ${(-e.latlng.lng).toFixed(2)}°W`, true);
+  }
+
+  function start() {
+    started = true;
+    if (typeof L === 'undefined') { el('ncMsg').textContent = 'The map library could not load. Check your internet connection.'; return; }
+    map = L.map('ncMap', { zoomSnap: 0.25 }).setView([5.6, -58.6], 6.5);
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, attribution: 'Base map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+    }).addTo(map);
+    map.createPane('sat'); map.getPane('sat').style.zIndex = 450;
+    map.createPane('labels'); map.getPane('labels').style.zIndex = 650; map.getPane('labels').style.pointerEvents = 'none';
+    L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'labels', maxZoom: 16 }).addTo(map);
+    getRegions().then(() => {
+      regLayer = regionsLayer(map);
+      if (el('ncRegions').checked) regLayer.addTo(map);
+      map.attributionControl.addAttribution(REGION_CREDIT);
+    }).catch(() => { const c = el('ncRegions'); c.checked = false; c.disabled = true; });
+    map.on('click', onClick);
+    el('ncSlider').addEventListener('input', e => { if (nc) show(+e.target.value); });
+    el('ncPlay').addEventListener('click', togglePlay);
+    el('ncPrev').addEventListener('click', () => { if (st.playing) togglePlay(); if (nc) setStep(st.i - 1); });
+    el('ncNext').addEventListener('click', () => { if (st.playing) togglePlay(); if (nc) setStep(st.i + 1); });
+    el('ncLocate').addEventListener('click', locate);
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('ncPoint') || 'null'); } catch (e) { saved = null; }
+    if (saved && isFinite(saved.lat)) setPoint(saved.lat, saved.lon, saved.name || 'saved place', false);
+    else setPoint(6.80, -58.16, 'Georgetown', false);
+    el('ncAlpha').addEventListener('input', e => {
+      st.alpha = +e.target.value; el('ncAlphaLabel').textContent = st.alpha + '%';
+      if (layer) layer.setOpacity(1 - st.alpha / 100);
+    });
+    el('ncRegions').addEventListener('change', e => {
+      if (!regLayer) return;
+      if (e.target.checked) regLayer.addTo(map); else map.removeLayer(regLayer);
+    });
+    refresh(true);
+  }
+
+  return {
+    open() {
+      if (!started) start();
+      else { setTimeout(() => map.invalidateSize(), 0); refresh(false); }
+    },
+  };
+})();
+
+document.addEventListener('click', e => {   // phones: tap the one-line map credits to read them all
+  const a = e.target.closest('.leaflet-control-attribution');
+  if (a && !e.target.closest('a')) a.classList.toggle('open');
+});
+
+// ======================================================================
+// "Install app": Android/desktop Chrome show their own prompt; iPhone gets a short guide
+// ======================================================================
+const Install = (() => {
+  const el = id => document.getElementById(id);
+  const ua = navigator.userAgent;
+  const isAndroid = /Android/.test(ua);
+  const isIOS = !isAndroid && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const iosSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(ua);
+  const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const SHARE = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg>';
+  let deferred = null;
+
+  function body() {
+    if (deferred) {
+      return '<p>Add the portal to your home screen. It opens like an app, full screen, with the latest rain maps.</p>'
+        + '<button type="button" class="install-btn go" id="installGo">Install now</button>';
+    }
+    if (inApp) {
+      return '<p>This page is open inside another app (WhatsApp, Facebook…), which cannot install it.</p>'
+        + '<ol><li>Tap the <b>⋮</b> or <b>…</b> menu at the top.</li><li>Choose <b>Open in Chrome</b> (or <b>Open in Safari</b> on iPhone).</li>'
+        + '<li>Tap <b>Install app</b> on the page that opens.</li></ol>';
+    }
+    if (iosSafari) {
+      return '<ol><li>Tap the <b>Share</b> button ' + SHARE + ' at the bottom of Safari (at the top on iPad).</li>'
+        + '<li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'
+        + '<p class="hint">The WRF Guyana icon then appears on your home screen.</p>';
+    }
+    if (isIOS) {
+      return '<p>On iPhone and iPad, apps can only be added from <b>Safari</b>.</p>'
+        + '<ol><li>Copy this page\'s address.</li><li>Open it in <b>Safari</b>.</li><li>Tap <b>Share</b> ' + SHARE + ', then <b>Add to Home Screen</b>.</li></ol>';
+    }
+    if (isAndroid) {
+      return '<ol><li>Tap <b>⋮</b> at the top right of Chrome.</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b>, then <b>Install</b>).</li></ol>'
+        + '<p class="hint">If you don\'t see it, reload the page once and try again.</p>';
+    }
+    return '<p>Scan this with your phone\'s camera to open the portal there, then install it as an app:</p>'
+      + '<img class="qr" src="icons/qr-install.png" alt="QR code for the portal">'
+      + '<p class="hint">On a computer, Chrome and Edge can also install it: look for the install icon at the right of the address bar.</p>';
+  }
+
+  function open() {
+    el('installBody').innerHTML = body();
+    el('installSheet').hidden = false;
+    const go = el('installGo');
+    if (go) go.addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      const choice = await deferred.userChoice.catch(() => null);
+      deferred = null;
+      if (choice && choice.outcome === 'accepted') close();
+      else el('installBody').innerHTML = body();
+    });
+  }
+  function close() { el('installSheet').hidden = true; }
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferred = e;
+    if (!installed()) el('installBtn').hidden = false;
+    if (!el('installSheet').hidden) open();            // guide already showing: swap in the button
+  });
+  window.addEventListener('appinstalled', () => { deferred = null; el('installBtn').hidden = true; close(); });
+
+  el('installBtn').addEventListener('click', open);
+  el('installClose').addEventListener('click', close);
+  el('installSheet').addEventListener('click', e => { if (e.target.id === 'installSheet') close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  if (!installed()) {
+    el('installBtn').hidden = false;
+    if (new URLSearchParams(location.search).has('install')) open();
+  }
+  return { open };
+})();
+
+
+// ======================================================================
+// ECMWF IFS 0.1 deg rain forecast (server: wrf_ops/scripts/ecmwf_to_web.py)
+// ======================================================================
+const Ecmwf = (() => {
+  const EDGES = [0.2, 1, 2, 5, 10, 15, 20, 30, 40, 50, 75, 100];
+  const COLS = ['#bfe6f7', '#86c9ee', '#4a9fdc', '#2166b8', '#1a9850', '#7cc35a',
+                '#d9ef8b', '#fee08b', '#fdae61', '#f46d43', '#d73027', '#8e1b5b'];
+  const RGB = COLS.map(c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)));
+  const RADIUS_KM = 8;
+  const el = id => document.getElementById(id);
+  const st = { i: 0, mode: 'step', alpha: 20, playing: null, pt: null };
+  let map = null, layer = null, regLayer = null, started = false, ec = null, ptMarker = null;
+  const colourFor = v => { let k = -1; for (let j = 0; j < EDGES.length; j++) if (v >= EDGES[j]) k = j; return k < 0 ? '#e3e9ee' : COLS[k]; };
+  const day = t => t.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Guyana' });
+  const hm = t => t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guyana' });
+  const wd = t => t.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'America/Guyana' });
+
+  async function load() {
+    const base = 'data/ecmwf/';
+    const man = await fetch(base + 'manifest.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('nodata'); return r.json(); });
+    if (ec && ec.man.run === man.run) return false;
+    const g = man.grid, n = g.nlat * g.nlon;
+    const u = new Uint16Array(await fetch(base + man.rain.file + '?t=' + encodeURIComponent(man.run)).then(r => r.arrayBuffer()));
+    const steps = man.steps.map((_, k) => Float32Array.from(u.subarray(k * n, (k + 1) * n), v => v === man.missing ? NaN : v / man.rain.scale));
+    const totals = []; let acc = new Float32Array(n);
+    for (const s of steps) { acc = acc.map((a, j) => a + (isFinite(s[j]) ? s[j] : 0)); totals.push(acc); }
+    ec = { man, g, steps, totals, run: new Date(man.run.replace(/Z$/, ':00:00Z')), ends: man.steps.map(t => new Date(t.replace(/Z$/, ':00Z'))) };
+    return true;
+  }
+
+  const field = i => (st.mode === 'step' ? ec.steps : ec.totals)[i];
+
+  function image(a) {
+    const { nlat, nlon } = ec.g;
+    const cv = document.createElement('canvas'); cv.width = nlon; cv.height = nlat;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(nlon, nlat);
+    for (let r = 0; r < nlat; r++) for (let c = 0; c < nlon; c++) {
+      const v = a[r * nlon + c];
+      if (!(v >= EDGES[0])) continue;
+      let k = 0; while (k + 1 < EDGES.length && v >= EDGES[k + 1]) k++;
+      const o = ((nlat - 1 - r) * nlon + c) * 4;
+      img.data[o] = RGB[k][0]; img.data[o + 1] = RGB[k][1]; img.data[o + 2] = RGB[k][2]; img.data[o + 3] = 230;
+    }
+    ctx.putImageData(img, 0, 0);
+    return cv.toDataURL();
+  }
+
+  function label(i) {
+    const b = ec.ends[i], a = i ? ec.ends[i - 1] : ec.run;
+    return st.mode === 'step' ? `${wd(b)} ${hm(a)}–${hm(b)} GYT` : `Total until ${day(b)} GYT`;
+  }
+
+  function show(i) {
+    st.i = i;
+    el('ecTime').textContent = label(i);
+    const bins = EDGES.slice(0, 9).map((v, k) => `<div><i style="background:${COLS[k]}"></i><span>${v}</span></div>`).join('');
+    el('ecLegend').innerHTML = `<div class="lg-title">${st.mode === 'step' ? 'Rain in 3 hours (mm)' : 'Rain since the forecast start (mm)'}</div><div class="bins">${bins}</div>`;
+    const g = ec.g, h = g.d / 2;
+    const next = L.imageOverlay(image(field(i)), [[g.lat0 - h, g.lon0 - h], [g.lat1 + h, g.lon1 + h]],
+      { pane: 'sat', opacity: 1 - st.alpha / 100, attribution: 'Forecast: <a href="https://www.ecmwf.int">ECMWF</a> open data (CC BY 4.0)' }).addTo(map);
+    if (layer) map.removeLayer(layer);
+    layer = next;
+    drawChart();
+  }
+
+  function setStep(i) {
+    const sl = el('ecSlider');
+    i = Math.max(0, Math.min(+sl.max, i));
+    sl.value = i;
+    show(i);
+  }
+
+  function series(lat, lon) {
+    const g = ec.g, cells = [];
+    const span = Math.ceil(RADIUS_KM / (g.d * 111)) + 1;
+    const r0 = Math.round((lat - g.lat0) / g.d), c0 = Math.round((lon - g.lon0) / g.d);
+    for (let r = r0 - span; r <= r0 + span; r++) for (let c = c0 - span; c <= c0 + span; c++) {
+      if (r < 0 || c < 0 || r >= g.nlat || c >= g.nlon) continue;
+      const dy = (g.lat0 + r * g.d - lat) * 111.2, dx = (g.lon0 + c * g.d - lon) * 111.2 * Math.cos(lat * Math.PI / 180);
+      if (dx * dx + dy * dy <= RADIUS_KM * RADIUS_KM) cells.push(r * g.nlon + c);
+    }
+    if (!cells.length) return null;
+    return ec.steps.map(a => { let s = 0, n = 0; for (const k of cells) if (isFinite(a[k])) { s += a[k]; n++; } return n ? s / n : 0; });
+  }
+
+  function drawChart() {
+    if (!ec || !st.pt) return;
+    const v = series(st.pt.lat, st.pt.lon);
+    if (!v) { el('ecSum').textContent = 'This place is outside the forecast area.'; el('ecChart').innerHTML = ''; return; }
+    const perDay = {};
+    v.forEach((x, k) => { const d = wd(new Date(ec.ends[k] - 1)); perDay[d] = (perDay[d] || 0) + x; });
+    el('ecSum').innerHTML = Object.entries(perDay).map(([d, x]) => `${d} <b>${x.toFixed(1)} mm</b>`).join(' · ');
+    const W = Math.max(300, Math.min(900, el('ecChart').clientWidth || 640)), H = 170, L0 = 30, R = 12, B = 26, T = 24, n = v.length, bw = (W - L0 - R) / n;
+    const top = Math.max(2, Math.ceil(Math.max(...v) / 2) * 2);
+    const y = x => T + (H - T - B) * (1 - x / top);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Rain in each 3 hours for the next 3 days">`;
+    for (const t of [0, top / 2, top]) svg += `<line x1="${L0}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3e9ee"/><text x="${L0 - 5}" y="${y(t) + 4}" font-size="11" text-anchor="end" fill="#6b7a86">${t}</text>`;
+    svg += `<text x="${L0 - 5}" y="10" font-size="10" text-anchor="end" fill="#6b7a86">mm</text>`;
+    v.forEach((x, k) => {
+      const x0 = L0 + k * bw + 1, h = Math.max(x > 0 ? 1.5 : 0, (H - T - B) * x / top), sel = st.mode === 'step' && st.i === k;
+      svg += `<rect class="bar" data-k="${k}" x="${x0}" y="${H - B - h}" width="${Math.max(1, bw - 2)}" height="${h}" rx="1.5" fill="${colourFor(x)}"${sel ? ' stroke="#14212c" stroke-width="2"' : ''}><title>${label(k)}: ${x.toFixed(1)} mm</title></rect>`
+        + `<rect class="bar" data-k="${k}" x="${x0}" y="${T}" width="${Math.max(1, bw - 2)}" height="${H - T - B}" fill="transparent"/>`;
+      const end = ec.ends[k];
+      if (end.getUTCHours() === 6) {   // the step 03-06 UTC contains local midnight (00:00 GYT = 04 UTC)
+        const xb = L0 + (k + 1 / 3) * bw;
+        svg += `<line x1="${xb}" x2="${xb}" y1="${T}" y2="${H - B}" stroke="#d3dbe1" stroke-dasharray="3,3"/>`;
+      }
+      if (end.getUTCHours() === 18) svg += `<text x="${L0 + (k + 0.5) * bw}" y="${H - 8}" font-size="11" text-anchor="middle" fill="#6b7a86">${wd(end)}</text>`;
+    });
+    svg += `<line x1="${L0}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#b8c4cc"/></svg>`;
+    svg += '<div class="hint" style="font-size:.78rem">Rain in each 3 hours (GYT). Tap a bar to see it on the map.</div>';
+    el('ecChart').innerHTML = svg;
+    el('ecChart').querySelectorAll('rect.bar').forEach(b => b.addEventListener('click', () => {
+      if (st.playing) togglePlay();
+      if (st.mode !== 'step') setMode('step');
+      setStep(+b.dataset.k);
+    }));
+  }
+
+  function setPoint(lat, lon, name, save) {
+    st.pt = { lat, lon, name };
+    el('ecPlace').textContent = name;
+    if (ptMarker) ptMarker.setLatLng([lat, lon]);
+    else if (map) ptMarker = L.circleMarker([lat, lon], { radius: 7, color: '#14212c', weight: 2, fillColor: '#fff', fillOpacity: 1, pane: 'labels' }).addTo(map);
+    if (save) { try { localStorage.setItem('ncPoint', JSON.stringify(st.pt)); } catch (e) { /* storage blocked */ } }
+    drawChart();
+  }
+
+  function locate() {
+    const msg = el('ecLocMsg');
+    if (!navigator.geolocation) { msg.textContent = 'This browser cannot share its location; tap the map instead.'; return; }
+    msg.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(p => {
+      msg.textContent = '';
+      setPoint(p.coords.latitude, p.coords.longitude, 'your location', true);
+      map.setView([p.coords.latitude, p.coords.longitude], Math.max(map.getZoom(), 8));
+    }, e => {
+      msg.textContent = e.code === 1 ? 'Location permission was refused; tap the map to choose a place.' : 'Your location could not be found; tap the map to choose a place.';
+    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 });
+  }
+
+  function setMode(m) {
+    st.mode = m;
+    document.querySelectorAll('[data-ecmode]').forEach(b => b.classList.toggle('active', b.dataset.ecmode === m));
+    if (ec) show(st.i);
+  }
+
+  function togglePlay() {
+    const b = el('ecPlay');
+    if (st.playing) { clearInterval(st.playing); st.playing = null; b.classList.remove('on'); b.textContent = '▶'; return; }
+    b.classList.add('on'); b.textContent = '❚❚';
+    st.playing = setInterval(() => { const sl = el('ecSlider'); sl.value = (+sl.value + 1) % (+sl.max + 1); show(+sl.value); }, 900);
+  }
+
+  async function refresh(force) {
+    if (!started || (!force && (document.hidden || !el('ecmwf').classList.contains('active')))) return;
+    let changed;
+    try { changed = await load(); }
+    catch (e) {
+      el('ecMsg').hidden = false;
+      el('ecMsg').textContent = e.message === 'nodata' ? 'The ECMWF forecast has not been published yet.' : 'The ECMWF forecast could not be loaded right now.';
+      return;
+    }
+    el('ecMsg').hidden = true;
+    el('ecRun').textContent = `ECMWF forecast made ${day(ec.run)} GYT (about 9 km grid), for comparison with our WRF forecast. New runs about four times a day.`;
+    if (!changed) return;
+    const sl = el('ecSlider');
+    sl.max = ec.steps.length - 1;
+    let i = ec.ends.findIndex(t => t > Date.now());   // start at the current 3 hours
+    if (i < 0) i = 0;
+    sl.value = i;
+    show(i);
+  }
+  setInterval(() => refresh(false), 10 * 60 * 1000);
+
+  function start() {
+    started = true;
+    if (typeof L === 'undefined') { el('ecMsg').textContent = 'The map library could not load.'; return; }
+    map = L.map('ecMap', { zoomSnap: 0.25 }).setView([5.6, -58.6], 6.5);
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+    L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Base map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }).addTo(map);
+    map.createPane('sat'); map.getPane('sat').style.zIndex = 450;
+    map.createPane('labels'); map.getPane('labels').style.zIndex = 650; map.getPane('labels').style.pointerEvents = 'none';
+    L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'labels', maxZoom: 16 }).addTo(map);
+    getRegions().then(() => {
+      regLayer = regionsLayer(map);
+      if (el('ecRegions').checked) regLayer.addTo(map);
+      map.attributionControl.addAttribution(REGION_CREDIT);
+    }).catch(() => { const c = el('ecRegions'); c.checked = false; c.disabled = true; });
+    map.on('click', e => {
+      if (!ec) return;
+      const g = ec.g, r = Math.round((e.latlng.lat - g.lat0) / g.d), c = Math.round((e.latlng.lng - g.lon0) / g.d);
+      if (r >= 0 && c >= 0 && r < g.nlat && c < g.nlon) {
+        const v = field(st.i)[r * g.nlon + c];
+        if (isFinite(v)) L.popup().setLatLng(e.latlng).setContent(`<b>${v.toFixed(1)} mm</b><br><small>${label(st.i)}</small>`).openOn(map);
+      }
+      setPoint(e.latlng.lat, e.latlng.lng, `${e.latlng.lat.toFixed(2)}°N, ${(-e.latlng.lng).toFixed(2)}°W`, true);
+    });
+    el('ecSlider').addEventListener('input', e => { if (ec) show(+e.target.value); });
+    el('ecPlay').addEventListener('click', togglePlay);
+    el('ecPrev').addEventListener('click', () => { if (st.playing) togglePlay(); if (ec) setStep(st.i - 1); });
+    el('ecNext').addEventListener('click', () => { if (st.playing) togglePlay(); if (ec) setStep(st.i + 1); });
+    document.querySelectorAll('[data-ecmode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.ecmode)));
+    el('ecAlpha').addEventListener('input', e => { st.alpha = +e.target.value; el('ecAlphaLabel').textContent = st.alpha + '%'; if (layer) layer.setOpacity(1 - st.alpha / 100); });
+    el('ecRegions').addEventListener('change', e => { if (!regLayer) return; if (e.target.checked) regLayer.addTo(map); else map.removeLayer(regLayer); });
+    el('ecLocate').addEventListener('click', locate);
+    let rsz = null;
+    window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(drawChart, 200); });
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('ncPoint') || 'null'); } catch (e) { saved = null; }
+    if (saved && isFinite(saved.lat)) setPoint(saved.lat, saved.lon, saved.name || 'saved place', false);
+    else setPoint(6.80, -58.16, 'Georgetown', false);
+    refresh(true);
+  }
+
+  return { open() { if (!started) start(); else { setTimeout(() => map.invalidateSize(), 0); refresh(false); } } };
+})();
+
+showPanel(location.hash ? location.hash.slice(1) : 'nowcast');
+document.getElementById('viewToggle').addEventListener('click', e => {
+  e.preventDefault();
+  const toTeam = !isTeamView();
+  setView(toTeam ? 'team' : 'public', true);
+  if (!toTeam && TEAM_TABS.includes(location.hash.slice(1))) showPanel('nowcast');
+  window.scrollTo(0, 0);
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+window.addEventListener('hashchange', () => showPanel(location.hash.slice(1)));
+</script>
+</body>
+</html>
